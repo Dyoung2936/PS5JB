@@ -4,7 +4,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
     <meta name="theme-color" content="#0b1020">
     <title>PS5JB | Research Workbench</title>
 
@@ -23,9 +22,7 @@
             --red: #ff7373;
         }
 
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
@@ -38,13 +35,8 @@
             line-height: 1.5;
         }
 
-        button, input {
-            font: inherit;
-        }
-
-        button {
-            cursor: pointer;
-        }
+        button, input { font: inherit; }
+        button { cursor: pointer; }
 
         .app-shell {
             width: min(1160px, calc(100% - 36px));
@@ -110,9 +102,7 @@
             box-shadow: 0 0 12px #42d39288;
         }
 
-        main {
-            padding: 30px 0 48px;
-        }
+        main { padding: 30px 0 48px; }
 
         .hero {
             display: flex;
@@ -145,8 +135,7 @@
             font-size: 14px;
         }
 
-        .refresh-button,
-        .primary-button {
+        .refresh-button, .primary-button {
             padding: 10px 15px;
             border: 1px solid #37659d;
             border-radius: 9px;
@@ -156,38 +145,33 @@
             font-weight: 650;
         }
 
-        .refresh-button:hover,
-        .primary-button:hover {
+        .refresh-button:hover, .primary-button:hover {
             background: #214b7d;
         }
 
-        .refresh-button:disabled,
-        .primary-button:disabled {
+        button:disabled {
             cursor: wait;
             opacity: .6;
         }
 
         .summary-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             gap: 14px;
             margin-bottom: 18px;
         }
 
-        .summary-card,
-        .panel {
+        .summary-card, .panel {
+            min-width: 0;
             border: 1px solid var(--border);
             border-radius: 13px;
             background: linear-gradient(145deg, var(--surface-light), var(--surface));
             box-shadow: 0 12px 30px #00000018;
         }
 
-        .summary-card {
-            padding: 17px 19px;
-        }
+        .summary-card { padding: 17px 19px; }
 
-        .summary-label,
-        .panel-kicker {
+        .summary-label, .panel-kicker {
             color: var(--muted);
             font-size: 11px;
             font-weight: 700;
@@ -205,6 +189,7 @@
             margin-top: 2px;
             color: var(--muted);
             font-size: 12px;
+            overflow-wrap: anywhere;
         }
 
         .content-grid {
@@ -213,10 +198,7 @@
             gap: 18px;
         }
 
-        .panel {
-            min-width: 0;
-            padding: 21px;
-        }
+        .panel { padding: 21px; }
 
         .panel-header {
             display: flex;
@@ -251,19 +233,19 @@
             white-space: nowrap;
         }
 
-        .status-pass {
+        .status-pass, .status-match {
             border-color: #287b5c;
             background: #17463455;
             color: var(--green);
         }
 
-        .status-warn {
+        .status-warn, .status-changed {
             border-color: #80672e;
             background: #51401b55;
             color: var(--yellow);
         }
 
-        .status-fail {
+        .status-fail, .status-missing, .status-invalid, .status-error {
             border-color: #873d45;
             background: #521e2855;
             color: var(--red);
@@ -287,9 +269,7 @@
             border-bottom: 1px solid var(--border);
         }
 
-        .info-row:last-child {
-            border-bottom: 0;
-        }
+        .info-row:last-child { border-bottom: 0; }
 
         .info-row dt {
             color: var(--muted);
@@ -304,14 +284,14 @@
             overflow-wrap: anywhere;
         }
 
-        .diagnostic-summary {
+        .count-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 8px;
             margin-bottom: 15px;
         }
 
-        .diagnostic-count {
+        .count-card {
             padding: 10px 6px;
             border: 1px solid var(--border);
             border-radius: 8px;
@@ -319,18 +299,18 @@
             text-align: center;
         }
 
-        .diagnostic-count strong {
+        .count-card strong {
             display: block;
             font-size: 19px;
         }
 
-        .diagnostic-count span {
+        .count-card span {
             color: var(--muted);
             font-size: 10px;
             font-weight: 700;
         }
 
-        .diagnostic-list {
+        .result-list {
             display: grid;
             gap: 8px;
             margin: 0;
@@ -338,9 +318,9 @@
             list-style: none;
         }
 
-        .diagnostic-row {
+        .result-row {
             display: grid;
-            grid-template-columns: auto 1fr;
+            grid-template-columns: auto minmax(0, 1fr);
             align-items: start;
             gap: 10px;
             padding: 10px;
@@ -349,21 +329,25 @@
             background: #0c1423;
         }
 
-        .diagnostic-name {
+        .result-name {
             font-size: 12px;
             font-weight: 700;
+            overflow-wrap: anywhere;
         }
 
-        .diagnostic-detail {
+        .result-detail {
             margin-top: 2px;
             color: var(--muted);
             font-size: 11px;
             overflow-wrap: anywhere;
         }
 
-        .firmware-panel {
-            grid-column: 1 / -1;
+        .integrity-list {
+            max-height: 340px;
+            overflow-y: auto;
         }
+
+        .wide-panel { grid-column: 1 / -1; }
 
         .firmware-form {
             display: flex;
@@ -373,10 +357,7 @@
             margin-top: 19px;
         }
 
-        .field {
-            flex: 1;
-            min-width: 0;
-        }
+        .field { flex: 1; min-width: 0; }
 
         .field label {
             display: block;
@@ -411,9 +392,7 @@
             background: #0c1423;
         }
 
-        .firmware-result.visible {
-            display: block;
-        }
+        .firmware-result.visible { display: block; }
 
         .firmware-result h3 {
             margin: 0 0 8px;
@@ -427,9 +406,7 @@
             overflow-wrap: anywhere;
         }
 
-        .firmware-result a {
-            color: var(--blue);
-        }
+        .firmware-result a { color: var(--blue); }
 
         .research-note {
             max-width: 750px;
@@ -441,9 +418,7 @@
             font-size: 12px;
         }
 
-        .error-message {
-            color: var(--red) !important;
-        }
+        .error-message { color: var(--red) !important; }
 
         footer {
             display: flex;
@@ -455,32 +430,20 @@
             font-size: 11px;
         }
 
-        @media (max-width: 760px) {
-            .content-grid {
-                grid-template-columns: 1fr;
-            }
+        @media (max-width: 900px) {
+            .summary-grid { grid-template-columns: repeat(2, 1fr); }
+            .content-grid { grid-template-columns: 1fr; }
+            .wide-panel { grid-column: auto; }
+        }
 
-            .firmware-panel {
-                grid-column: auto;
-            }
-
-            .summary-grid {
-                grid-template-columns: 1fr;
-            }
+        @media (max-width: 460px) {
+            .app-shell { width: min(100% - 22px, 1160px); }
+            .panel { padding: 15px; }
+            .summary-grid { grid-template-columns: 1fr; }
 
             .hero {
                 align-items: flex-start;
                 flex-direction: column;
-            }
-        }
-
-        @media (max-width: 460px) {
-            .app-shell {
-                width: min(100% - 22px, 1160px);
-            }
-
-            .panel {
-                padding: 15px;
             }
 
             .firmware-form {
@@ -488,13 +451,8 @@
                 flex-direction: column;
             }
 
-            .firmware-form button {
-                min-height: 42px;
-            }
-
-            footer {
-                flex-direction: column;
-            }
+            .firmware-form button { min-height: 42px; }
+            footer { flex-direction: column; }
         }
     </style>
 </head>
@@ -551,6 +509,14 @@
             </article>
 
             <article class="summary-card">
+                <div class="summary-label">Project integrity</div>
+                <div class="summary-value" id="integrity-summary">Loading</div>
+                <div class="summary-detail" id="integrity-detail">
+                    Checking saved baseline
+                </div>
+            </article>
+
+            <article class="summary-card">
                 <div class="summary-label">Application version</div>
                 <div class="summary-value">{{ app_version }}</div>
                 <div class="summary-detail">PS5JB local installation</div>
@@ -568,9 +534,7 @@
                             Information currently stored by PS5JB.
                         </p>
                     </div>
-                    <span class="status-badge" id="console-badge">
-                        Loading
-                    </span>
+                    <span class="status-badge" id="console-badge">Loading</span>
                 </div>
 
                 <dl class="info-list">
@@ -578,17 +542,14 @@
                         <dt>Console IP address</dt>
                         <dd id="console-ip">Loading...</dd>
                     </div>
-
                     <div class="info-row">
                         <dt>Firmware version</dt>
                         <dd id="console-firmware">Loading...</dd>
                     </div>
-
                     <div class="info-row">
                         <dt>Dashboard theme</dt>
                         <dd id="console-theme">Loading...</dd>
                     </div>
-
                     <div class="info-row">
                         <dt>Confirm actions</dt>
                         <dd id="console-confirm">Loading...</dd>
@@ -605,44 +566,103 @@
                             Results from the local environment checks.
                         </p>
                     </div>
-                    <span class="status-badge" id="diagnostic-badge">
-                        Loading
-                    </span>
+                    <span class="status-badge" id="diagnostic-badge">Loading</span>
                 </div>
 
-                <div class="diagnostic-summary">
-                    <div class="diagnostic-count">
+                <div class="count-grid">
+                    <div class="count-card">
                         <strong id="count-pass">–</strong>
                         <span>PASS</span>
                     </div>
-                    <div class="diagnostic-count">
+                    <div class="count-card">
                         <strong id="count-warn">–</strong>
                         <span>WARN</span>
                     </div>
-                    <div class="diagnostic-count">
+                    <div class="count-card">
                         <strong id="count-fail">–</strong>
                         <span>FAIL</span>
                     </div>
-                    <div class="diagnostic-count">
+                    <div class="count-card">
                         <strong id="count-info">–</strong>
                         <span>INFO</span>
                     </div>
                 </div>
 
-                <ul class="diagnostic-list" id="diagnostic-results">
-                    <li class="diagnostic-row">
+                <ul class="result-list" id="diagnostic-results">
+                    <li class="result-row">
                         <span class="status-badge">...</span>
                         <div>
-                            <div class="diagnostic-name">Loading diagnostics</div>
-                            <div class="diagnostic-detail">
-                                Contacting the local API...
-                            </div>
+                            <div class="result-name">Loading diagnostics</div>
+                            <div class="result-detail">Contacting local API...</div>
                         </div>
                     </li>
                 </ul>
             </article>
 
-            <article class="panel firmware-panel">
+            <article class="panel wide-panel">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-kicker">SHA-256 file verification</div>
+                        <h2>Project Integrity</h2>
+                        <p class="panel-description">
+                            Compares selected project files against your
+                            saved local integrity baseline.
+                        </p>
+                    </div>
+                    <span class="status-badge" id="integrity-badge">Loading</span>
+                </div>
+
+                <div class="count-grid">
+                    <div class="count-card">
+                        <strong id="integrity-match">–</strong>
+                        <span>MATCH</span>
+                    </div>
+                    <div class="count-card">
+                        <strong id="integrity-changed">–</strong>
+                        <span>CHANGED</span>
+                    </div>
+                    <div class="count-card">
+                        <strong id="integrity-missing">–</strong>
+                        <span>MISSING</span>
+                    </div>
+                    <div class="count-card">
+                        <strong id="integrity-invalid">–</strong>
+                        <span>INVALID</span>
+                    </div>
+                </div>
+
+                <dl class="info-list">
+                    <div class="info-row">
+                        <dt>Baseline created</dt>
+                        <dd id="integrity-created">Loading...</dd>
+                    </div>
+                    <div class="info-row">
+                        <dt>Files recorded</dt>
+                        <dd id="integrity-files">Loading...</dd>
+                    </div>
+                </dl>
+
+                <ul class="result-list integrity-list" id="integrity-results">
+                    <li class="result-row">
+                        <span class="status-badge">...</span>
+                        <div>
+                            <div class="result-name">Checking integrity</div>
+                            <div class="result-detail">
+                                Comparing files with the saved baseline...
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+
+                <p class="research-note">
+                    A local baseline detects changes relative to the
+                    version you recorded. It is not a signed attestation
+                    or proof that files came from a trusted source.
+                    Creating a new baseline replaces the previous reference.
+                </p>
+            </article>
+
+            <article class="panel wide-panel">
                 <div class="panel-header">
                     <div>
                         <div class="panel-kicker">Source-backed lookup</div>
@@ -668,25 +688,17 @@
                         >
                     </div>
 
-                    <button
-                        class="primary-button"
-                        id="firmware-submit"
-                        type="submit"
-                    >
+                    <button class="primary-button" id="firmware-submit" type="submit">
                         Check firmware
                     </button>
                 </form>
 
-                <div
-                    class="firmware-result"
-                    id="firmware-result"
-                    aria-live="polite"
-                ></div>
+                <div class="firmware-result" id="firmware-result" aria-live="polite"></div>
 
                 <p class="research-note">
-                    Important: Being listed in a research source does not
-                    guarantee that a jailbreak will work. Not being listed
-                    does not prove that no research exists for that version.
+                    Being listed in a research source does not guarantee
+                    that a jailbreak will work. Not being listed does not
+                    prove that no research exists for that version.
                     This lookup is informational only.
                 </p>
             </article>
@@ -734,13 +746,23 @@ function setText(id, value) {
     byId(id).textContent = value ?? "Not available";
 }
 
-function badge(element, label, status = "") {
+function setBadge(element, label, status = "") {
     element.textContent = label;
     element.className = "status-badge";
 
     if (status) {
         element.classList.add(`status-${status.toLowerCase()}`);
     }
+}
+
+function showErrorRow(list, message) {
+    list.replaceChildren();
+
+    const row = document.createElement("li");
+    row.className = "result-row error-message";
+    row.textContent = message;
+
+    list.appendChild(row);
 }
 
 async function loadConfiguration() {
@@ -751,6 +773,7 @@ async function loadConfiguration() {
         const configured = Boolean(data.console_configured);
 
         setText("console-summary", configured ? "Configured" : "Not configured");
+
         setText(
             "console-summary-detail",
             configured
@@ -766,7 +789,7 @@ async function loadConfiguration() {
             preferences.confirm_actions === true ? "Enabled" : "Disabled"
         );
 
-        badge(
+        setBadge(
             byId("console-badge"),
             configured ? "Configured" : "Not configured",
             configured ? "pass" : "info"
@@ -774,7 +797,7 @@ async function loadConfiguration() {
     } catch (error) {
         setText("console-summary", "Unavailable");
         setText("console-summary-detail", error.message);
-        badge(byId("console-badge"), "API error", "fail");
+        setBadge(byId("console-badge"), "API error", "error");
 
         setText("console-ip", "Unable to load");
         setText("console-firmware", "Unable to load");
@@ -783,31 +806,34 @@ async function loadConfiguration() {
     }
 }
 
-function makeDiagnosticRow(result) {
+function makeResultRow(name, detail, status) {
     const row = document.createElement("li");
-    row.className = "diagnostic-row";
+    row.className = "result-row";
 
-    const state = String(result.status || "INFO").toLowerCase();
+    const state = String(status || "INFO").toLowerCase();
 
     const stateBadge = document.createElement("span");
     stateBadge.className = "status-badge";
-    stateBadge.textContent = result.status || "INFO";
+    stateBadge.textContent = status || "INFO";
 
-    if (["pass", "warn", "fail", "info"].includes(state)) {
+    if ([
+        "pass", "warn", "fail", "info",
+        "match", "changed", "missing", "invalid"
+    ].includes(state)) {
         stateBadge.classList.add(`status-${state}`);
     }
 
     const content = document.createElement("div");
 
-    const name = document.createElement("div");
-    name.className = "diagnostic-name";
-    name.textContent = result.name || "Unnamed check";
+    const title = document.createElement("div");
+    title.className = "result-name";
+    title.textContent = name || "Unnamed result";
 
-    const detail = document.createElement("div");
-    detail.className = "diagnostic-detail";
-    detail.textContent = result.detail || "";
+    const description = document.createElement("div");
+    description.className = "result-detail";
+    description.textContent = detail || "";
 
-    content.append(name, detail);
+    content.append(title, description);
     row.append(stateBadge, content);
 
     return row;
@@ -826,7 +852,6 @@ async function loadDiagnostics() {
         setText("count-fail", summary.FAIL ?? 0);
         setText("count-info", summary.INFO ?? 0);
 
-        const total = results.length;
         const failed = Number(summary.FAIL || 0);
         const warnings = Number(summary.WARN || 0);
 
@@ -837,10 +862,10 @@ async function loadDiagnostics() {
 
         setText(
             "health-summary-detail",
-            `${summary.PASS || 0} of ${total} checks passed`
+            `${summary.PASS || 0} of ${results.length} checks passed`
         );
 
-        badge(
+        setBadge(
             byId("diagnostic-badge"),
             failed > 0 ? "Issues found" : warnings > 0 ? "Review" : "All checks passed",
             failed > 0 ? "fail" : warnings > 0 ? "warn" : "pass"
@@ -849,27 +874,115 @@ async function loadDiagnostics() {
         list.replaceChildren();
 
         if (results.length === 0) {
-            const empty = document.createElement("li");
-            empty.className = "diagnostic-row";
-            empty.textContent = "No diagnostic results were returned.";
-            list.appendChild(empty);
+            showErrorRow(list, "No diagnostic results were returned.");
             return;
         }
 
         for (const result of results) {
-            list.appendChild(makeDiagnosticRow(result));
+            list.appendChild(
+                makeResultRow(
+                    result.name,
+                    result.detail,
+                    result.status
+                )
+            );
         }
     } catch (error) {
         setText("health-summary", "Unavailable");
         setText("health-summary-detail", error.message);
-        badge(byId("diagnostic-badge"), "API error", "fail");
+        setBadge(byId("diagnostic-badge"), "API error", "error");
+        showErrorRow(list, error.message);
+    }
+}
+
+async function loadIntegrity() {
+    const list = byId("integrity-results");
+
+    try {
+        const data = await getJSON("/api/integrity");
+
+        if (!data.available) {
+            setText("integrity-summary", "Not created");
+            setText("integrity-detail", data.message || "No baseline is available.");
+            setBadge(byId("integrity-badge"), data.status || "Unavailable", "info");
+
+            setText("integrity-created", "Not available");
+            setText("integrity-files", "0");
+
+            for (const id of [
+                "integrity-match",
+                "integrity-changed",
+                "integrity-missing",
+                "integrity-invalid"
+            ]) {
+                setText(id, "–");
+            }
+
+            showErrorRow(
+                list,
+                data.message || data.error || "No integrity baseline is available."
+            );
+            return;
+        }
+
+        const summary = data.summary || {};
+        const results = Array.isArray(data.results) ? data.results : [];
+
+        setText("integrity-match", summary.MATCH ?? 0);
+        setText("integrity-changed", summary.CHANGED ?? 0);
+        setText("integrity-missing", summary.MISSING ?? 0);
+        setText("integrity-invalid", summary.INVALID ?? 0);
+
+        setText("integrity-created", data.created_at || "Unknown");
+        setText("integrity-files", data.file_count ?? results.length);
+
+        if (data.healthy) {
+            setText("integrity-summary", "Verified");
+            setText(
+                "integrity-detail",
+                `${summary.MATCH || 0} of ${data.file_count} files match`
+            );
+            setBadge(byId("integrity-badge"), "All files match", "match");
+        } else {
+            setText("integrity-summary", "Review needed");
+            setText(
+                "integrity-detail",
+                `${summary.CHANGED || 0} changed, ` +
+                `${summary.MISSING || 0} missing, ` +
+                `${summary.INVALID || 0} invalid`
+            );
+            setBadge(byId("integrity-badge"), "Differences found", "changed");
+        }
 
         list.replaceChildren();
 
-        const errorRow = document.createElement("li");
-        errorRow.className = "diagnostic-row error-message";
-        errorRow.textContent = error.message;
-        list.appendChild(errorRow);
+        if (results.length === 0) {
+            showErrorRow(list, "The integrity manifest contains no file records.");
+            return;
+        }
+
+        for (const result of results) {
+            let detail = result.path;
+
+            if (result.status === "CHANGED") {
+                detail +=
+                    ` · expected ${result.expected_size_bytes} bytes,` +
+                    ` found ${result.actual_size_bytes} bytes`;
+            }
+
+            list.appendChild(
+                makeResultRow(
+                    result.path,
+                    detail,
+                    result.status
+                )
+            );
+        }
+    } catch (error) {
+        setText("integrity-summary", "Unavailable");
+        setText("integrity-detail", error.message);
+        setBadge(byId("integrity-badge"), "API error", "error");
+        showErrorRow(list, error.message);
     }
 }
 
@@ -886,28 +999,25 @@ function showFirmwareResult(data) {
         : "Version not found in the documented source";
 
     const stateBadge = document.createElement("span");
-    stateBadge.className = `status-badge ${listed ? "status-pass" : "status-warn"}`;
+    stateBadge.className =
+        `status-badge ${listed ? "status-pass" : "status-warn"}`;
     stateBadge.textContent = listed ? "LISTED" : "NOT LISTED";
 
     const version = document.createElement("p");
-    version.textContent = `Version: ${data.version || data.input_value || "Unknown"}`;
+    version.textContent =
+        `Version: ${data.normalized || data.input || "Unknown"}`;
 
-    const statusLine = document.createElement("p");
-    statusLine.textContent = `Research status: ${data.status || "Unknown"}`;
+    const source = document.createElement("p");
+    source.textContent = `Source: ${data.source || "Not available"}`;
 
-    container.append(heading, stateBadge, version, statusLine);
+    const checked = document.createElement("p");
+    checked.textContent =
+        `Source checked: ${data.source_checked_on || "Unknown"}`;
 
-    if (data.source_name) {
-        const source = document.createElement("p");
-        source.textContent = `Source: ${data.source_name}`;
-        container.appendChild(source);
-    }
+    const explanation = document.createElement("p");
+    explanation.textContent = data.explanation || "";
 
-    if (data.source_checked_on) {
-        const checked = document.createElement("p");
-        checked.textContent = `Source checked: ${data.source_checked_on}`;
-        container.appendChild(checked);
-    }
+    container.append(heading, stateBadge, version, source, checked, explanation);
 
     if (
         typeof data.source_url === "string" &&
@@ -915,10 +1025,12 @@ function showFirmwareResult(data) {
     ) {
         const linkLine = document.createElement("p");
         const link = document.createElement("a");
+
         link.href = data.source_url;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         link.textContent = "Open research source";
+
         linkLine.appendChild(link);
         container.appendChild(linkLine);
     }
@@ -931,9 +1043,7 @@ byId("firmware-form").addEventListener("submit", async (event) => {
     const button = byId("firmware-submit");
     const result = byId("firmware-result");
 
-    if (!version) {
-        return;
-    }
+    if (!version) return;
 
     button.disabled = true;
     button.textContent = "Checking...";
@@ -946,7 +1056,10 @@ byId("firmware-form").addEventListener("submit", async (event) => {
 
     try {
         const query = new URLSearchParams({ version });
-        const data = await getJSON(`/api/firmware/check?${query.toString()}`);
+        const data = await getJSON(
+            `/api/firmware/check?${query.toString()}`
+        );
+
         showFirmwareResult(data);
     } catch (error) {
         result.replaceChildren();
@@ -954,6 +1067,7 @@ byId("firmware-form").addEventListener("submit", async (event) => {
         const errorText = document.createElement("p");
         errorText.className = "error-message";
         errorText.textContent = error.message;
+
         result.appendChild(errorText);
         result.classList.add("visible");
     } finally {
@@ -964,12 +1078,14 @@ byId("firmware-form").addEventListener("submit", async (event) => {
 
 async function refreshDashboard() {
     const button = byId("refresh-button");
+
     button.disabled = true;
     button.textContent = "Refreshing...";
 
     await Promise.all([
         loadConfiguration(),
-        loadDiagnostics()
+        loadDiagnostics(),
+        loadIntegrity()
     ]);
 
     button.disabled = false;

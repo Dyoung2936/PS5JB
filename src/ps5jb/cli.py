@@ -3,11 +3,13 @@
 PS5JB - Command Line Interface
 
 Main entry point for firmware research, diagnostics,
-configuration management, and the local web dashboard.
+configuration management, integrity records, and the local dashboard.
 """
 
 import argparse
 import sys
+
+from pathlib import Path
 
 from ps5jb.config import (
     ConfigError,
@@ -25,9 +27,52 @@ from ps5jb.firmware import (
     supported_versions,
 )
 
+from ps5jb.integrity import (
+    IntegrityError,
+    create_manifest,
+    load_manifest,
+    save_manifest,
+    verify_manifest,
+)
+
 
 APP_NAME = "PS5JB"
 VERSION = "0.1.0"
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+DEFAULT_MANIFEST = "data/integrity/manifest.json"
+
+INTEGRITY_FILES = (
+    "README.md",
+    "pyproject.toml",
+    "src/ps5jb/__init__.py",
+    "src/ps5jb/__main__.py",
+    "src/ps5jb/cli.py",
+    "src/ps5jb/config.py",
+    "src/ps5jb/diagnostics.py",
+    "src/ps5jb/firmware.py",
+    "src/ps5jb/integrity.py",
+    "src/ps5jb/web/__init__.py",
+    "src/ps5jb/web/server.py",
+    "src/ps5jb/web/templates/index.html",
+    "tests/test_config.py",
+    "tests/test_diagnostics.py",
+    "tests/test_firmware.py",
+    "tests/test_integrity.py",
+    "tests/test_web.py",
+)
+
+
+def resolve_manifest_path(value: str) -> Path:
+    """Resolve a manifest path relative to the project root."""
+
+    path = Path(value).expanduser()
+
+    if not path.is_absolute():
+        path = PROJECT_ROOT / path
+
+    return path.resolve()
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -119,6 +164,48 @@ def build_parser() -> argparse.ArgumentParser:
     set_console_parser.add_argument(
         "--firmware",
         help="Console firmware version.",
+    )
+
+    # ---------------------------------------------------------
+    # INTEGRITY MANAGEMENT
+    # ---------------------------------------------------------
+
+    integrity = commands.add_parser(
+        "integrity",
+        help="Create and verify local SHA-256 integrity records.",
+    )
+
+    integrity_commands = integrity.add_subparsers(
+        dest="integrity_command",
+        required=True,
+    )
+
+    create = integrity_commands.add_parser(
+        "create",
+        help="Create a baseline for selected PS5JB project files.",
+    )
+
+    create.add_argument(
+        "--manifest",
+        default=DEFAULT_MANIFEST,
+        help=(
+            "Manifest output path relative to the project root "
+            f"(default: {DEFAULT_MANIFEST})."
+        ),
+    )
+
+    verify = integrity_commands.add_parser(
+        "verify",
+        help="Compare project files with the saved integrity baseline.",
+    )
+
+    verify.add_argument(
+        "--manifest",
+        default=DEFAULT_MANIFEST,
+        help=(
+            "Manifest path relative to the project root "
+            f"(default: {DEFAULT_MANIFEST})."
+        ),
     )
 
     # ---------------------------------------------------------
@@ -349,6 +436,140 @@ def set_console(args: argparse.Namespace) -> int:
 
 
 # =============================================================
+# INTEGRITY MANAGEMENT
+# =============================================================
+
+def create_integrity_baseline(manifest_value: str) -> int:
+    """Create a SHA-256 baseline for the selected project files."""
+
+    destination = resolve_manifest_path(manifest_value)
+
+    try:
+        manifest = create_manifest(
+            PROJECT_ROOT,
+            INTEGRITY_FILES,
+        )
+
+        save_manifest(
+            manifest,
+            destination,
+        )
+
+    except IntegrityError as exc:
+        print(
+            f"Integrity error: {exc}",
+            file=sys.stderr,
+        )
+        return 1
+
+    except OSError as exc:
+        print(
+            f"Could not create integrity baseline: {exc}",
+            file=sys.stderr,
+        )
+        return 1
+
+    print()
+    print("=" * 60)
+    print("PS5JB - INTEGRITY BASELINE CREATED")
+    print("=" * 60)
+
+    print(f"Project root: {PROJECT_ROOT}")
+    print(f"Manifest:     {destination}")
+    print(f"Files hashed: {len(manifest['records'])}")
+
+    for record in manifest["records"]:
+        print(
+            f"  SHA-256  {record['sha256']}  "
+            f"{record['path']}"
+        )
+
+    print()
+    print("The checked project files were not modified.")
+    print("The manifest is a local reference, not a signed attestation.")
+    print("=" * 60)
+
+    return 0
+
+
+def verify_integrity_baseline(manifest_value: str) -> int:
+    """Verify project files against a previously saved baseline."""
+
+    manifest_path = resolve_manifest_path(manifest_value)
+
+    try:
+        manifest = load_manifest(manifest_path)
+
+        results = verify_manifest(
+            manifest,
+            PROJECT_ROOT,
+        )
+
+    except IntegrityError as exc:
+        print(
+            f"Integrity error: {exc}",
+            file=sys.stderr,
+        )
+        return 1
+
+    counts = {
+        "MATCH": 0,
+        "CHANGED": 0,
+        "MISSING": 0,
+        "INVALID": 0,
+    }
+
+    print()
+    print("=" * 60)
+    print("PS5JB - INTEGRITY VERIFICATION")
+    print("=" * 60)
+
+    print(f"Project root: {PROJECT_ROOT}")
+    print(f"Manifest:     {manifest_path}")
+    print()
+
+    for result in results:
+        status = result["status"]
+
+        counts[status] += 1
+
+        print(f"[{status:<7}] {result['path']}")
+
+        if status == "CHANGED":
+            print(
+                f"          Expected size: "
+                f"{result['expected_size_bytes']}"
+            )
+            print(
+                f"          Actual size:   "
+                f"{result['actual_size_bytes']}"
+            )
+
+    print()
+    print("-" * 60)
+    print(
+        f"MATCH: {counts['MATCH']}  "
+        f"CHANGED: {counts['CHANGED']}  "
+        f"MISSING: {counts['MISSING']}  "
+        f"INVALID: {counts['INVALID']}"
+    )
+    print("=" * 60)
+
+    problems = (
+        counts["CHANGED"]
+        + counts["MISSING"]
+        + counts["INVALID"]
+    )
+
+    if problems:
+        print("Integrity differences were detected.")
+        return 1
+
+    print("All recorded files match the saved baseline.")
+    return 0
+
+
+# =============================================================
 # WEB DASHBOARD
 # =============================================================
 
@@ -413,6 +634,14 @@ def main(argv: list[str] | None = None) -> int:
 
         if args.config_command == "set-console":
             return set_console(args)
+
+    if args.command == "integrity":
+
+        if args.integrity_command == "create":
+            return create_integrity_baseline(args.manifest)
+
+        if args.integrity_command == "verify":
+            return verify_integrity_baseline(args.manifest)
 
     if args.command == "web":
         return launch_web(args.port)
