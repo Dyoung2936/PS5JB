@@ -1,9 +1,8 @@
-
 """
 PS5JB - Command Line Interface
 
-Main entry point for firmware research, diagnostics,
-configuration management, integrity records, and the local dashboard.
+PlayStation 4 and PlayStation 5 research, diagnostics,
+configuration management, integrity records, and dashboard.
 """
 
 import argparse
@@ -12,6 +11,8 @@ import sys
 from pathlib import Path
 
 from ps5jb.config import (
+    CONSOLE_MODELS,
+    PLATFORMS,
     ConfigError,
     get_config_path,
     load_config,
@@ -80,7 +81,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     parser = argparse.ArgumentParser(
         prog="ps5jb",
-        description="PS5 firmware research and preparation workbench.",
+        description=(
+            "PlayStation 4 and PlayStation 5 "
+            "research and preparation workbench."
+        ),
     )
 
     parser.add_argument(
@@ -109,7 +113,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     firmware = commands.add_parser(
         "firmware",
-        help="Firmware research tools.",
+        help="Platform-specific firmware research tools.",
     )
 
     firmware_commands = firmware.add_subparsers(
@@ -119,7 +123,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     check = firmware_commands.add_parser(
         "check",
-        help="Check a version against the selected research source.",
+        help="Check a version against a platform-specific source.",
     )
 
     check.add_argument(
@@ -127,9 +131,23 @@ def build_parser() -> argparse.ArgumentParser:
         help="Firmware version to examine.",
     )
 
-    firmware_commands.add_parser(
+    check.add_argument(
+        "--platform",
+        required=True,
+        choices=PLATFORMS,
+        help="Console platform whose research source should be used.",
+    )
+
+    list_parser = firmware_commands.add_parser(
         "list",
-        help="List firmware versions documented by the source.",
+        help="List firmware versions documented by a source.",
+    )
+
+    list_parser.add_argument(
+        "--platform",
+        required=True,
+        choices=PLATFORMS,
+        help="Platform whose documented versions should be listed.",
     )
 
     # ---------------------------------------------------------
@@ -148,12 +166,30 @@ def build_parser() -> argparse.ArgumentParser:
 
     config_commands.add_parser(
         "show",
-        help="Display current configuration.",
+        help="Display both platform profiles and the active selection.",
     )
 
     set_console_parser = config_commands.add_parser(
         "set-console",
-        help="Save console network and firmware information.",
+        help="Select and configure one platform profile.",
+    )
+
+    set_console_parser.add_argument(
+        "--platform",
+        required=True,
+        choices=PLATFORMS,
+        help="Platform profile to select and configure.",
+    )
+
+    set_console_parser.add_argument(
+        "--model",
+        choices=CONSOLE_MODELS,
+        help="Console model category: Original, Slim, or Pro.",
+    )
+
+    set_console_parser.add_argument(
+        "--model-number",
+        help="Optional model number, such as CUH-2215B or CFI-1215A.",
     )
 
     set_console_parser.add_argument(
@@ -163,7 +199,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     set_console_parser.add_argument(
         "--firmware",
-        help="Console firmware version.",
+        help="Installed system software version.",
+    )
+
+    set_console_parser.add_argument(
+        "--adopt-unassigned",
+        action="store_true",
+        help=(
+            "Move legacy IP and firmware values into this platform "
+            "profile when those fields are currently empty."
+        ),
     )
 
     # ---------------------------------------------------------
@@ -278,8 +323,16 @@ def show_doctor() -> int:
 # FIRMWARE RESEARCH
 # =============================================================
 
-def show_firmware(version: str) -> int:
-    """Display a firmware research assessment."""
+def show_firmware(platform: str, version: str) -> int:
+    """Display a platform-specific firmware research assessment."""
+
+    if platform == "PS4":
+        print(
+            "PS4 firmware research is not integrated yet. "
+            "No PS5 source has been applied to this PS4 lookup.",
+            file=sys.stderr,
+        )
+        return 3
 
     try:
         result = assess_firmware(version)
@@ -299,6 +352,7 @@ def show_firmware(version: str) -> int:
     print("PS5JB - FIRMWARE RESEARCH")
     print("=" * 58)
 
+    print("Platform:       PS5")
     print(f"Input:          {result.input_value}")
     print(f"Normalized:     {result.version}")
     print(f"Source status:  {status}")
@@ -320,20 +374,29 @@ def show_firmware(version: str) -> int:
     return 0
 
 
-def show_firmware_list() -> int:
-    """Display documented firmware versions."""
+def show_firmware_list(platform: str) -> int:
+    """Display versions documented for a specific platform."""
+
+    if platform == "PS4":
+        print(
+            "PS4 firmware research is not integrated yet. "
+            "The PS5 version list is not being used for PS4.",
+            file=sys.stderr,
+        )
+        return 3
 
     versions = supported_versions()
 
     print()
-    print("PS5JB - DOCUMENTED FIRMWARE VERSIONS")
-    print("=" * 42)
+    print("PS5JB - PS5 DOCUMENTED FIRMWARE VERSIONS")
+    print("=" * 46)
 
     for version in versions:
         print(f"  {version}")
 
-    print("=" * 42)
+    print("=" * 46)
     print(f"Total documented versions: {len(versions)}")
+    print("Platform: PS5")
     print("Source: Relapse-Exploit (ntfargo)")
     print(
         "Reference: "
@@ -348,35 +411,69 @@ def show_firmware_list() -> int:
 # =============================================================
 
 def show_config() -> int:
-    """Display current application configuration."""
+    """Display both platform profiles and the active selection."""
 
     try:
         config = load_config()
 
     except ConfigError as exc:
-        print(f"Configuration error: {exc}", file=sys.stderr)
+        print(
+            f"Configuration error: {exc}",
+            file=sys.stderr,
+        )
         return 1
 
-    console = config["console"]
-    preferences = config["preferences"]
-
     print()
-    print("=" * 55)
+    print("=" * 60)
     print("PS5JB - APPLICATION CONFIGURATION")
-    print("=" * 55)
+    print("=" * 60)
 
     print(f"Configuration file: {get_config_path()}")
+    print(
+        "Active platform:   "
+        f"{config['selected_platform'] or 'Not selected'}"
+    )
 
-    print()
-    print("CONSOLE")
-    print(
-        f"  IP address: "
-        f"{console['ip_address'] or 'Not configured'}"
-    )
-    print(
-        f"  Firmware:   "
-        f"{console['firmware'] or 'Not configured'}"
-    )
+    for platform in PLATFORMS:
+        console = config["consoles"][platform]
+
+        print()
+        print(f"{platform} PROFILE")
+        print(
+            f"  Model:        "
+            f"{console['model'] or 'Not configured'}"
+        )
+        print(
+            f"  Model number: "
+            f"{console['model_number'] or 'Not configured'}"
+        )
+        print(
+            f"  IP address:   "
+            f"{console['ip_address'] or 'Not configured'}"
+        )
+        print(
+            f"  Firmware:     "
+            f"{console['firmware'] or 'Not configured'}"
+        )
+
+    unassigned = config["unassigned_console"]
+
+    if unassigned["ip_address"] or unassigned["firmware"]:
+        print()
+        print("UNASSIGNED LEGACY DETAILS")
+        print(
+            f"  IP address: "
+            f"{unassigned['ip_address'] or 'Not configured'}"
+        )
+        print(
+            f"  Firmware:   "
+            f"{unassigned['firmware'] or 'Not configured'}"
+        )
+        print(
+            "  These values have not been assigned to PS4 or PS5."
+        )
+
+    preferences = config["preferences"]
 
     print()
     print("PREFERENCES")
@@ -386,17 +483,26 @@ def show_config() -> int:
         f"{preferences['confirm_actions']}"
     )
 
-    print("=" * 55)
+    print("=" * 60)
 
     return 0
 
 
 def set_console(args: argparse.Namespace) -> int:
-    """Save console information."""
+    """Select and update one platform profile."""
 
-    if args.ip is None and args.firmware is None:
+    supplied_values = any((
+        args.model is not None,
+        args.model_number is not None,
+        args.ip is not None,
+        args.firmware is not None,
+        args.adopt_unassigned,
+    ))
+
+    if not supplied_values:
         print(
-            "Provide at least one of --ip or --firmware.",
+            "Provide at least one console setting or "
+            "use --adopt-unassigned.",
             file=sys.stderr,
         )
         return 2
@@ -404,12 +510,42 @@ def set_console(args: argparse.Namespace) -> int:
     try:
         config = load_config()
 
+        platform = args.platform
+        profile = config["consoles"][platform]
+
+        config["selected_platform"] = platform
+
+        if args.adopt_unassigned:
+            legacy = config["unassigned_console"]
+
+            for key in ("ip_address", "firmware"):
+                legacy_value = legacy[key]
+
+                if legacy_value is None:
+                    continue
+
+                if profile[key] is not None:
+                    raise ConfigError(
+                        f"Cannot adopt legacy {key}: the {platform} "
+                        "profile already has a value. Clear or review "
+                        "that profile before adopting legacy details."
+                    )
+
+                profile[key] = legacy_value
+                legacy[key] = None
+
+        if args.model is not None:
+            profile["model"] = args.model
+
+        if args.model_number is not None:
+            profile["model_number"] = args.model_number
+
         if args.ip is not None:
-            config["console"]["ip_address"] = args.ip
+            profile["ip_address"] = args.ip
 
         if args.firmware is not None:
-            config["console"]["firmware"] = (
-                parse_firmware_version(args.firmware)
+            profile["firmware"] = parse_firmware_version(
+                args.firmware
             )
 
         path = save_config(config)
@@ -421,16 +557,24 @@ def set_console(args: argparse.Namespace) -> int:
         )
         return 2
 
+    saved_profile = config["consoles"][platform]
+
+    print()
+    print(f"{platform} profile selected.")
     print(f"Configuration saved: {path}")
-
-    if args.ip is not None:
-        print(f"Console IP: {args.ip}")
-
-    if args.firmware is not None:
-        print(
-            f"Console firmware: "
-            f"{config['console']['firmware']}"
-        )
+    print(f"Model:        {saved_profile['model'] or 'Not configured'}")
+    print(
+        f"Model number: "
+        f"{saved_profile['model_number'] or 'Not configured'}"
+    )
+    print(
+        f"IP address:   "
+        f"{saved_profile['ip_address'] or 'Not configured'}"
+    )
+    print(
+        f"Firmware:     "
+        f"{saved_profile['firmware'] or 'Not configured'}"
+    )
 
     return 0
 
@@ -622,10 +766,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "firmware":
 
         if args.firmware_command == "check":
-            return show_firmware(args.version)
+            return show_firmware(
+                args.platform,
+                args.version,
+            )
 
         if args.firmware_command == "list":
-            return show_firmware_list()
+            return show_firmware_list(args.platform)
 
     if args.command == "config":
 

@@ -1,9 +1,8 @@
-
 """
 PS5JB - Local Web Dashboard Server
 
-Provides read-only dashboard, firmware research,
-system diagnostics, and file integrity APIs.
+Provides a local dashboard, platform-aware firmware research,
+system diagnostics, console configuration, and file integrity APIs.
 
 The server listens on localhost only.
 """
@@ -12,7 +11,13 @@ from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request
 
-from ps5jb.config import ConfigError, load_config
+from ps5jb.config import (
+    PLATFORMS,
+    ConfigError,
+    load_config,
+    save_config,
+)
+
 from ps5jb.diagnostics import run_diagnostics
 from ps5jb.firmware import assess_firmware
 
@@ -30,6 +35,34 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 INTEGRITY_MANIFEST = (
     PROJECT_ROOT / "data" / "integrity" / "manifest.json"
 )
+
+
+def _empty_console_profile():
+    """Return an empty profile for the compatibility API field."""
+
+    return {
+        "model": None,
+        "model_number": None,
+        "ip_address": None,
+        "firmware": None,
+    }
+
+
+def _profile_is_configured(profile):
+    """Return whether a profile contains any configured details."""
+
+    return bool(
+        profile
+        and any(
+            profile.get(key)
+            for key in (
+                "model",
+                "model_number",
+                "ip_address",
+                "firmware",
+            )
+        )
+    )
 
 
 def create_app(test_config=None):
@@ -66,16 +99,90 @@ def create_app(test_config=None):
         except ConfigError as exc:
             return jsonify({"error": str(exc)}), 500
 
-        console = config["console"]
+        selected_platform = config["selected_platform"]
+
+        selected_console = (
+            config["consoles"].get(selected_platform)
+            if selected_platform
+            else None
+        )
+
+        console_compatibility = (
+            selected_console
+            if selected_console is not None
+            else _empty_console_profile()
+        )
 
         return jsonify({
             "application": "PS5JB",
             "version": APP_VERSION,
-            "console_configured": bool(
-                console["ip_address"] or console["firmware"]
+            "selected_platform": selected_platform,
+            "console_configured": _profile_is_configured(
+                selected_console
             ),
-            "console": console,
+            "console": console_compatibility,
+            "consoles": config["consoles"],
+            "unassigned_console": config["unassigned_console"],
             "preferences": config["preferences"],
+        })
+
+    # ---------------------------------------------------------
+    # LOCAL PLATFORM SELECTION
+    # ---------------------------------------------------------
+
+    @app.post("/api/console/select")
+    def api_select_console():
+        """
+        Select PS4 or PS5 as the active dashboard profile.
+
+        This changes only the local PS5JB configuration.
+        It does not communicate with the console.
+        """
+
+        payload = request.get_json(silent=True)
+
+        if not isinstance(payload, dict):
+            return jsonify({
+                "error": "Request body must be a JSON object."
+            }), 400
+
+        platform = payload.get("platform")
+
+        if not isinstance(platform, str):
+            return jsonify({
+                "error": "Provide platform as PS4 or PS5."
+            }), 400
+
+        platform = platform.strip().upper()
+
+        if platform not in PLATFORMS:
+            return jsonify({
+                "error": "Platform must be PS4 or PS5."
+            }), 400
+
+        try:
+            config = load_config()
+            config["selected_platform"] = platform
+
+            save_config(config)
+
+        except ConfigError as exc:
+            return jsonify({"error": str(exc)}), 500
+
+        except OSError as exc:
+            return jsonify({
+                "error": f"Could not save platform selection: {exc}"
+            }), 500
+
+        selected_console = config["consoles"][platform]
+
+        return jsonify({
+            "success": True,
+            "selected_platform": platform,
+            "console_configured": _profile_is_configured(
+                selected_console
+            ),
+            "console": selected_console,
         })
 
     # ---------------------------------------------------------
@@ -116,7 +223,35 @@ def create_app(test_config=None):
 
     @app.get("/api/firmware/check")
     def api_firmware_check():
+        platform = request.args.get("platform", "").strip().upper()
         version = request.args.get("version", "")
+
+        # Preserve the old PS5-only dashboard behavior while the
+        # frontend is being updated to send an explicit platform.
+        # Once a platform is selected, that selection takes priority.
+        if not platform:
+            try:
+                config = load_config()
+
+            except ConfigError as exc:
+                return jsonify({"error": str(exc)}), 500
+
+            platform = config["selected_platform"] or "PS5"
+
+        if platform not in PLATFORMS:
+            return jsonify({
+                "error": "Platform must be PS4 or PS5."
+            }), 400
+
+        if platform == "PS4":
+            return jsonify({
+                "available": False,
+                "platform": "PS4",
+                "error": (
+                    "PS4 firmware research is not integrated yet. "
+                    "No PS5 source has been applied to this PS4 lookup."
+                ),
+            }), 501
 
         try:
             result = assess_firmware(version)
@@ -125,6 +260,8 @@ def create_app(test_config=None):
             return jsonify({"error": str(exc)}), 400
 
         return jsonify({
+            "available": True,
+            "platform": "PS5",
             "input": result.input_value,
             "normalized": result.version,
             "status": result.status.value,

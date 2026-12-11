@@ -1,4 +1,3 @@
-
 """Tests for the PS5JB Flask web application."""
 
 import tempfile
@@ -29,6 +28,7 @@ class WebTests(unittest.TestCase):
             "ps5jb.web.server.INTEGRITY_MANIFEST",
             self.manifest_path,
         )
+
         self.manifest_patch.start()
         self.addCleanup(self.manifest_patch.stop)
 
@@ -74,6 +74,117 @@ class WebTests(unittest.TestCase):
 
         self.assertEqual(data["application"], "PS5JB")
         self.assertFalse(data["console_configured"])
+        self.assertIsNone(data["selected_platform"])
+
+        self.assertIn("PS4", data["consoles"])
+        self.assertIn("PS5", data["consoles"])
+        self.assertIn("unassigned_console", data)
+
+    @patch("ps5jb.web.server.load_config")
+    def test_status_api_returns_selected_console(self, mock_config):
+        config = default_config()
+
+        config["selected_platform"] = "PS4"
+
+        config["consoles"]["PS4"].update({
+            "model": "Slim",
+            "model_number": "CUH-2215B",
+            "ip_address": "192.168.1.40",
+            "firmware": "11.00",
+        })
+
+        mock_config.return_value = config
+
+        response = self.client.get("/api/status")
+
+        self.assertEqual(response.status_code, 200)
+
+        data = response.get_json()
+
+        self.assertEqual(data["selected_platform"], "PS4")
+        self.assertTrue(data["console_configured"])
+        self.assertEqual(
+            data["console"]["model_number"],
+            "CUH-2215B",
+        )
+
+    def test_console_select_api_selects_ps4(self):
+        config = default_config()
+
+        with (
+            patch(
+                "ps5jb.web.server.load_config",
+                return_value=config,
+            ),
+            patch(
+                "ps5jb.web.server.save_config",
+            ) as mock_save,
+        ):
+            response = self.client.post(
+                "/api/console/select",
+                json={"platform": "PS4"},
+            )
+
+        self.assertEqual(response.status_code, 200)
+
+        data = response.get_json()
+
+        self.assertTrue(data["success"])
+        self.assertEqual(data["selected_platform"], "PS4")
+        self.assertEqual(config["selected_platform"], "PS4")
+        mock_save.assert_called_once()
+
+    def test_console_select_api_selects_ps5(self):
+        config = default_config()
+
+        with (
+            patch(
+                "ps5jb.web.server.load_config",
+                return_value=config,
+            ),
+            patch(
+                "ps5jb.web.server.save_config",
+            ),
+        ):
+            response = self.client.post(
+                "/api/console/select",
+                json={"platform": "PS5"},
+            )
+
+        self.assertEqual(response.status_code, 200)
+
+        data = response.get_json()
+
+        self.assertEqual(data["selected_platform"], "PS5")
+
+    def test_console_select_api_rejects_unknown_platform(self):
+        response = self.client.post(
+            "/api/console/select",
+            json={"platform": "PS6"},
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+        data = response.get_json()
+
+        self.assertIn("error", data)
+
+    def test_console_select_api_rejects_missing_platform(self):
+        response = self.client.post(
+            "/api/console/select",
+            json={},
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_console_select_api_rejects_non_json_body(self):
+        response = self.client.post(
+            "/api/console/select",
+            data="not json",
+            content_type="text/plain",
+        )
+
+        self.assertEqual(response.status_code, 400)
 
     # ---------------------------------------------------------
     # DIAGNOSTICS API
@@ -94,40 +205,74 @@ class WebTests(unittest.TestCase):
     # FIRMWARE API
     # ---------------------------------------------------------
 
-    def test_firmware_api_documented_version(self):
+    def test_firmware_api_documented_ps5_version(self):
         response = self.client.get(
-            "/api/firmware/check?version=13.60"
+            "/api/firmware/check?platform=PS5&version=13.60"
         )
 
         self.assertEqual(response.status_code, 200)
 
         data = response.get_json()
 
+        self.assertTrue(data["available"])
+        self.assertEqual(data["platform"], "PS5")
         self.assertEqual(
             data["status"],
             "listed_in_source",
         )
 
-    def test_firmware_api_unlisted_version(self):
+    def test_firmware_api_unlisted_ps5_version(self):
         response = self.client.get(
-            "/api/firmware/check?version=14.00"
+            "/api/firmware/check?platform=PS5&version=14.00"
         )
 
         self.assertEqual(response.status_code, 200)
 
         data = response.get_json()
 
+        self.assertEqual(data["platform"], "PS5")
         self.assertEqual(
             data["status"],
             "not_listed_in_source",
         )
 
-    def test_firmware_api_invalid_version(self):
+    def test_firmware_api_invalid_ps5_version(self):
         response = self.client.get(
-            "/api/firmware/check?version=banana"
+            "/api/firmware/check?platform=PS5&version=banana"
         )
 
         self.assertEqual(response.status_code, 400)
+
+    def test_firmware_api_does_not_apply_ps5_source_to_ps4(self):
+        response = self.client.get(
+            "/api/firmware/check?platform=PS4&version=11.00"
+        )
+
+        self.assertEqual(response.status_code, 501)
+
+        data = response.get_json()
+
+        self.assertFalse(data["available"])
+        self.assertEqual(data["platform"], "PS4")
+        self.assertIn("not integrated", data["error"])
+
+    def test_firmware_api_uses_selected_platform_when_omitted(self):
+        config = default_config()
+        config["selected_platform"] = "PS4"
+
+        with patch(
+            "ps5jb.web.server.load_config",
+            return_value=config,
+        ):
+            response = self.client.get(
+                "/api/firmware/check?version=11.00"
+            )
+
+        self.assertEqual(response.status_code, 501)
+
+        data = response.get_json()
+
+        self.assertEqual(data["platform"], "PS4")
 
     # ---------------------------------------------------------
     # INTEGRITY API
