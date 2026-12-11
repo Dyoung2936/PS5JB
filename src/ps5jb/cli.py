@@ -28,6 +28,14 @@ from ps5jb.firmware import (
     supported_versions,
 )
 
+from ps5jb.ps4_firmware import (
+    EvidenceStatus,
+    assess_ps4_firmware,
+    changelog_additions,
+    community_chart_versions,
+    goldhen_upstream_versions,
+)
+
 from ps5jb.integrity import (
     IntegrityError,
     create_manifest,
@@ -53,6 +61,7 @@ INTEGRITY_FILES = (
     "src/ps5jb/config.py",
     "src/ps5jb/diagnostics.py",
     "src/ps5jb/firmware.py",
+    "src/ps5jb/ps4_firmware.py",
     "src/ps5jb/integrity.py",
     "src/ps5jb/web/__init__.py",
     "src/ps5jb/web/server.py",
@@ -62,6 +71,7 @@ INTEGRITY_FILES = (
     "tests/test_config.py",
     "tests/test_diagnostics.py",
     "tests/test_firmware.py",
+    "tests/test_ps4_firmware.py",
     "tests/test_integrity.py",
     "tests/test_web.py",
 )
@@ -100,10 +110,6 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
     )
 
-    # ---------------------------------------------------------
-    # SYSTEM DIAGNOSTICS
-    # ---------------------------------------------------------
-
     commands.add_parser(
         "doctor",
         help="Inspect the local application environment.",
@@ -125,7 +131,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     check = firmware_commands.add_parser(
         "check",
-        help="Check a version against a platform-specific source.",
+        help="Check a version against platform-specific sources.",
     )
 
     check.add_argument(
@@ -137,12 +143,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--platform",
         required=True,
         choices=PLATFORMS,
-        help="Console platform whose research source should be used.",
+        help="Console platform whose research sources should be used.",
     )
 
     list_parser = firmware_commands.add_parser(
         "list",
-        help="List firmware versions documented by a source.",
+        help="List firmware versions documented by platform sources.",
     )
 
     list_parser.add_argument(
@@ -153,7 +159,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     # ---------------------------------------------------------
-    # CONFIGURATION MANAGEMENT
+    # CONFIGURATION
     # ---------------------------------------------------------
 
     config = commands.add_parser(
@@ -214,7 +220,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     # ---------------------------------------------------------
-    # INTEGRITY MANAGEMENT
+    # INTEGRITY
     # ---------------------------------------------------------
 
     integrity = commands.add_parser(
@@ -256,7 +262,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     # ---------------------------------------------------------
-    # LOCAL WEB DASHBOARD
+    # WEB DASHBOARD
     # ---------------------------------------------------------
 
     web = commands.add_parser(
@@ -325,16 +331,8 @@ def show_doctor() -> int:
 # FIRMWARE RESEARCH
 # =============================================================
 
-def show_firmware(platform: str, version: str) -> int:
-    """Display a platform-specific firmware research assessment."""
-
-    if platform == "PS4":
-        print(
-            "PS4 firmware research is not integrated yet. "
-            "No PS5 source has been applied to this PS4 lookup.",
-            file=sys.stderr,
-        )
-        return 3
+def show_ps5_firmware(version: str) -> int:
+    """Display the existing PS5 research assessment."""
 
     try:
         result = assess_firmware(version)
@@ -351,7 +349,7 @@ def show_firmware(platform: str, version: str) -> int:
 
     print()
     print("=" * 58)
-    print("PS5JB - FIRMWARE RESEARCH")
+    print("PS5JB - PS5 FIRMWARE RESEARCH")
     print("=" * 58)
 
     print("Platform:       PS5")
@@ -376,34 +374,131 @@ def show_firmware(platform: str, version: str) -> int:
     return 0
 
 
-def show_firmware_list(platform: str) -> int:
-    """Display versions documented for a specific platform."""
+def show_ps4_firmware(version: str) -> int:
+    """Display independent PS4 firmware source assessments."""
 
-    if platform == "PS4":
-        print(
-            "PS4 firmware research is not integrated yet. "
-            "The PS5 version list is not being used for PS4.",
-            file=sys.stderr,
-        )
-        return 3
+    try:
+        result = assess_ps4_firmware(version)
 
-    versions = supported_versions()
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
 
     print()
-    print("PS5JB - PS5 DOCUMENTED FIRMWARE VERSIONS")
-    print("=" * 46)
+    print("=" * 68)
+    print("PS5JB - PS4 MULTI-SOURCE FIRMWARE RESEARCH")
+    print("=" * 68)
 
-    for version in versions:
+    print(f"Input:      {result.input_value}")
+    print(f"Normalized: {result.version}")
+    print()
+
+    for evidence in result.assessments:
+        print("-" * 68)
+        print(evidence.source_name)
+        print("-" * 68)
+        print(f"Status:      {evidence.status.value}")
+        print(f"Confidence:  {evidence.confidence}")
+        print(
+            f"Source date: "
+            f"{evidence.source_date or 'Not specified'}"
+        )
+        print(f"Checked on:  {evidence.source_checked_on}")
+        print(f"Reference:   {evidence.source_url}")
+        print()
+        print(evidence.explanation)
+        print()
+
+    print("-" * 68)
+    print("RESEARCH NOTES")
+
+    for note in result.notes:
+        print(f"- {note}")
+
+    print("=" * 68)
+
+    return 0
+
+
+def show_firmware(platform: str, version: str) -> int:
+    """Dispatch to the correct platform-specific research module."""
+
+    if platform == "PS4":
+        return show_ps4_firmware(version)
+
+    return show_ps5_firmware(version)
+
+
+def show_firmware_list(platform: str) -> int:
+    """Display documented versions for a selected platform."""
+
+    if platform == "PS5":
+        versions = supported_versions()
+
+        print()
+        print("PS5JB - PS5 DOCUMENTED FIRMWARE VERSIONS")
+        print("=" * 46)
+
+        for version in versions:
+            print(f"  {version}")
+
+        print("=" * 46)
+        print(f"Total documented versions: {len(versions)}")
+        print("Source: Relapse-Exploit (ntfargo)")
+        print(
+            "Reference: "
+            "https://github.com/ntfargo/Relapse-Exploit"
+        )
+
+        return 0
+
+    upstream = goldhen_upstream_versions()
+    chart = community_chart_versions()
+    additions = changelog_additions()
+
+    print()
+    print("=" * 68)
+    print("PS5JB - PS4 FIRMWARE RESEARCH LISTS")
+    print("=" * 68)
+
+    print()
+    print("OFFICIAL GOLDHEN v2.4b18 RELEASE LIST")
+    print("These versions appear in that release's Supported Firmware section.")
+
+    for version in upstream:
         print(f"  {version}")
 
-    print("=" * 46)
-    print(f"Total documented versions: {len(versions)}")
-    print("Platform: PS5")
-    print("Source: Relapse-Exploit (ntfargo)")
+    print(f"Total: {len(upstream)}")
+
+    print()
+    print("LATER GOLDHEN CHANGELOG ADDITIONS")
+    print("Secondary archived changelog mirror; not a full compatibility list.")
+
+    for version, release in additions:
+        print(f"  {version:<8} recorded in {release}")
+
+    print()
+    print("CONSOLEMODS COMMUNITY CHART ENTRIES")
+
+    for version in chart:
+        print(f"  {version}")
+
+    print(f"Total exact entries: {len(chart)}")
+
+    print()
+    print("14.04 RESEARCH NOTE")
     print(
-        "Reference: "
-        "https://github.com/ntfargo/Relapse-Exploit"
+        "The community chart says no public userland or kernel "
+        "exploit is listed for 14.04."
     )
+    print(
+        "A December 11 private-demo report is recorded separately "
+        "by the firmware checker."
+    )
+
+    print()
+    print("The three lists describe different sources and must not be merged.")
+    print("=" * 68)
 
     return 0
 
@@ -529,8 +624,8 @@ def set_console(args: argparse.Namespace) -> int:
                 if profile[key] is not None:
                     raise ConfigError(
                         f"Cannot adopt legacy {key}: the {platform} "
-                        "profile already has a value. Clear or review "
-                        "that profile before adopting legacy details."
+                        "profile already has a value. Review that "
+                        "profile before adopting legacy details."
                     )
 
                 profile[key] = legacy_value
@@ -676,7 +771,6 @@ def verify_integrity_baseline(manifest_value: str) -> int:
 
     for result in results:
         status = result["status"]
-
         counts[status] += 1
 
         print(f"[{status:<7}] {result['path']}")

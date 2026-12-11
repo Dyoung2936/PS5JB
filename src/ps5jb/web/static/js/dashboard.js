@@ -14,6 +14,7 @@ const byId = (id) => document.getElementById(id);
 let activePlatform = null;
 let consoleProfiles = {};
 
+
 async function requestJSON(path, options = {}) {
     const response = await fetch(path, {
         cache: "no-store",
@@ -45,11 +46,13 @@ async function requestJSON(path, options = {}) {
     return data;
 }
 
+
 function getJSON(path) {
     return requestJSON(path, {
         method: "GET"
     });
 }
+
 
 function postJSON(path, payload) {
     return requestJSON(path, {
@@ -61,6 +64,7 @@ function postJSON(path, payload) {
     });
 }
 
+
 function setText(id, value) {
     const element = byId(id);
 
@@ -68,6 +72,7 @@ function setText(id, value) {
         element.textContent = value ?? "Not available";
     }
 }
+
 
 function setBadge(element, label, status = "") {
     element.textContent = label;
@@ -77,6 +82,7 @@ function setBadge(element, label, status = "") {
         element.classList.add(`status-${status.toLowerCase()}`);
     }
 }
+
 
 function showErrorRow(list, message) {
     list.replaceChildren();
@@ -88,6 +94,11 @@ function showErrorRow(list, message) {
     list.appendChild(row);
 }
 
+
+// =============================================================
+// CONSOLE PROFILE SELECTION
+// =============================================================
+
 function updatePlatformButtons() {
     document.querySelectorAll("[data-platform]").forEach((button) => {
         const selected =
@@ -97,6 +108,7 @@ function updatePlatformButtons() {
         button.setAttribute("aria-pressed", String(selected));
     });
 }
+
 
 function updateFirmwareControls() {
     const input = byId("firmware-version");
@@ -128,6 +140,7 @@ function updateFirmwareControls() {
         "info"
     );
 }
+
 
 function renderConsoleConfiguration(data) {
     activePlatform = data.selected_platform || null;
@@ -164,7 +177,11 @@ function renderConsoleConfiguration(data) {
             "info"
         );
 
-        setText("active-platform-title", "Console Configuration");
+        setText(
+            "active-platform-title",
+            "Console Configuration"
+        );
+
         setText("console-platform", "Not selected");
         setText("console-model", "Not configured");
         setText("console-model-number", "Not configured");
@@ -196,7 +213,9 @@ function renderConsoleConfiguration(data) {
 
     setBadge(
         byId("console-badge"),
-        configured ? `${activePlatform} configured` : `${activePlatform} empty`,
+        configured
+            ? `${activePlatform} configured`
+            : `${activePlatform} empty`,
         configured ? "pass" : "info"
     );
 
@@ -207,6 +226,7 @@ function renderConsoleConfiguration(data) {
 
     setText("console-platform", activePlatform);
     setText("console-model", profile.model || "Not configured");
+
     setText(
         "console-model-number",
         profile.model_number || "Not configured"
@@ -224,12 +244,17 @@ function renderConsoleConfiguration(data) {
 
     byId("console-selection-status").textContent =
         `${activePlatform} is selected. Its saved profile is shown below.`;
+
+    byId("console-selection-status")
+        .classList.remove("error-message");
 }
+
 
 async function loadConfiguration() {
     try {
         const data = await getJSON("/api/status");
         renderConsoleConfiguration(data);
+
     } catch (error) {
         activePlatform = null;
         consoleProfiles = {};
@@ -264,6 +289,7 @@ async function loadConfiguration() {
     }
 }
 
+
 async function selectPlatform(platform) {
     const buttons = [
         ...document.querySelectorAll("[data-platform]")
@@ -285,18 +311,28 @@ async function selectPlatform(platform) {
         });
 
         await loadConfiguration();
+
+        byId("firmware-result").replaceChildren();
+        byId("firmware-result").classList.remove("visible");
+
     } catch (error) {
         byId("console-selection-status").textContent =
             `Could not select ${platform}: ${error.message}`;
 
         byId("console-selection-status")
             .classList.add("error-message");
+
     } finally {
         buttons.forEach((button) => {
             button.disabled = false;
         });
     }
 }
+
+
+// =============================================================
+// SHARED RESULT ROWS
+// =============================================================
 
 function makeResultRow(name, detail, status) {
     const row = document.createElement("li");
@@ -336,6 +372,11 @@ function makeResultRow(name, detail, status) {
 
     return row;
 }
+
+
+// =============================================================
+// DIAGNOSTICS
+// =============================================================
 
 async function loadDiagnostics() {
     const list = byId("diagnostic-results");
@@ -391,6 +432,7 @@ async function loadDiagnostics() {
                 list,
                 "No diagnostic results were returned."
             );
+
             return;
         }
 
@@ -403,6 +445,7 @@ async function loadDiagnostics() {
                 )
             );
         }
+
     } catch (error) {
         setText("health-summary", "Unavailable");
         setText("health-summary-detail", error.message);
@@ -416,6 +459,11 @@ async function loadDiagnostics() {
         showErrorRow(list, error.message);
     }
 }
+
+
+// =============================================================
+// PROJECT INTEGRITY
+// =============================================================
 
 async function loadIntegrity() {
     const list = byId("integrity-results");
@@ -493,6 +541,7 @@ async function loadIntegrity() {
                 "All files match",
                 "match"
             );
+
         } else {
             setText("integrity-summary", "Review needed");
 
@@ -517,6 +566,7 @@ async function loadIntegrity() {
                 list,
                 "The integrity manifest contains no file records."
             );
+
             return;
         }
 
@@ -537,6 +587,7 @@ async function loadIntegrity() {
                 )
             );
         }
+
     } catch (error) {
         setText("integrity-summary", "Unavailable");
         setText("integrity-detail", error.message);
@@ -551,7 +602,160 @@ async function loadIntegrity() {
     }
 }
 
-function showFirmwareResult(data) {
+
+// =============================================================
+// FIRMWARE SOURCE DISPLAY
+// =============================================================
+
+function firmwareStatusPresentation(status) {
+    const mapping = {
+        listed_in_source: {
+            label: "LISTED",
+            style: "pass"
+        },
+
+        not_listed_in_source: {
+            label: "NOT LISTED",
+            style: "warn"
+        },
+
+        support_addition_recorded: {
+            label: "ADDITION RECORDED",
+            style: "info"
+        },
+
+        not_mentioned_in_changelog: {
+            label: "NOT MENTIONED",
+            style: "info"
+        },
+
+        listed_in_community_chart: {
+            label: "IN COMMUNITY CHART",
+            style: "info"
+        },
+
+        no_public_exploit_listed: {
+            label: "NO PUBLIC ENTRY",
+            style: "warn"
+        },
+
+        reported_private_demo: {
+            label: "PRIVATE DEMO REPORT",
+            style: "info"
+        }
+    };
+
+    return mapping[status] || {
+        label: String(status || "UNKNOWN").toUpperCase(),
+        style: "info"
+    };
+}
+
+
+function addSourceLink(container, url) {
+    if (
+        typeof url !== "string" ||
+        !/^https?:\/\//i.test(url)
+    ) {
+        return;
+    }
+
+    const line = document.createElement("p");
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Open source";
+
+    line.appendChild(link);
+    container.appendChild(line);
+}
+
+
+function showPS4FirmwareResult(data) {
+    const container = byId("firmware-result");
+
+    container.replaceChildren();
+    container.classList.add("visible");
+
+    const heading = document.createElement("h3");
+
+    heading.textContent =
+        `PS4 source comparison · ${data.normalized}`;
+
+    container.appendChild(heading);
+
+    const assessments = Array.isArray(data.assessments)
+        ? data.assessments
+        : [];
+
+    for (const assessment of assessments) {
+        const sourceHeading = document.createElement("h3");
+        sourceHeading.textContent =
+            assessment.source_name || "Research source";
+
+        const presentation = firmwareStatusPresentation(
+            assessment.status
+        );
+
+        const badge = document.createElement("span");
+        badge.className =
+            `status-badge status-${presentation.style}`;
+
+        badge.textContent = presentation.label;
+
+        const explanation = document.createElement("p");
+        explanation.textContent =
+            assessment.explanation || "No explanation supplied.";
+
+        const confidence = document.createElement("p");
+        confidence.textContent =
+            `Evidence type: ${assessment.confidence || "Not specified"}`;
+
+        const sourceDate = document.createElement("p");
+        sourceDate.textContent =
+            `Source date: ${assessment.source_date || "Not specified"}`;
+
+        const checkedDate = document.createElement("p");
+        checkedDate.textContent =
+            `Checked: ${assessment.source_checked_on || "Unknown"}`;
+
+        container.append(
+            sourceHeading,
+            badge,
+            explanation,
+            confidence,
+            sourceDate,
+            checkedDate
+        );
+
+        addSourceLink(
+            container,
+            assessment.source_url
+        );
+    }
+
+    const notes = Array.isArray(data.notes)
+        ? data.notes
+        : [];
+
+    if (notes.length > 0) {
+        const notesHeading = document.createElement("h3");
+        notesHeading.textContent = "Research notes";
+
+        container.appendChild(notesHeading);
+
+        for (const note of notes) {
+            const paragraph = document.createElement("p");
+            paragraph.textContent = note;
+            container.appendChild(paragraph);
+        }
+    }
+}
+
+
+function showPS5FirmwareResult(data) {
     const container = byId("firmware-result");
 
     container.replaceChildren();
@@ -566,27 +770,23 @@ function showFirmwareResult(data) {
         : "Version not found in the documented source";
 
     const stateBadge = document.createElement("span");
-
     stateBadge.className =
         `status-badge ${listed ? "status-pass" : "status-warn"}`;
 
     stateBadge.textContent = listed ? "LISTED" : "NOT LISTED";
 
     const platform = document.createElement("p");
-    platform.textContent = `Platform: ${data.platform}`;
+    platform.textContent = `Platform: ${data.platform || "PS5"}`;
 
     const version = document.createElement("p");
-
     version.textContent =
         `Version: ${data.normalized || data.input || "Unknown"}`;
 
     const source = document.createElement("p");
-
     source.textContent =
         `Source: ${data.source || "Not available"}`;
 
     const checked = document.createElement("p");
-
     checked.textContent =
         `Source checked: ${data.source_checked_on || "Unknown"}`;
 
@@ -603,22 +803,9 @@ function showFirmwareResult(data) {
         explanation
     );
 
-    if (
-        typeof data.source_url === "string" &&
-        /^https?:\/\//i.test(data.source_url)
-    ) {
-        const linkLine = document.createElement("p");
-        const link = document.createElement("a");
-
-        link.href = data.source_url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "Open research source";
-
-        linkLine.appendChild(link);
-        container.appendChild(linkLine);
-    }
+    addSourceLink(container, data.source_url);
 }
+
 
 function showFirmwareError(message) {
     const container = byId("firmware-result");
@@ -638,6 +825,24 @@ function showFirmwareError(message) {
     container.append(heading, error);
 }
 
+
+function showFirmwareResult(data) {
+    if (
+        data.platform === "PS4" &&
+        Array.isArray(data.assessments)
+    ) {
+        showPS4FirmwareResult(data);
+        return;
+    }
+
+    showPS5FirmwareResult(data);
+}
+
+
+// =============================================================
+// EVENT HANDLERS
+// =============================================================
+
 byId("firmware-form").addEventListener(
     "submit",
     async (event) => {
@@ -647,6 +852,7 @@ byId("firmware-form").addEventListener(
             showFirmwareError(
                 "Select PS4 or PS5 before checking firmware."
             );
+
             return;
         }
 
@@ -668,7 +874,7 @@ byId("firmware-form").addEventListener(
 
         const message = document.createElement("p");
         message.textContent =
-            `Checking the ${activePlatform} research source...`;
+            `Checking the ${activePlatform} research sources...`;
 
         container.appendChild(message);
         container.classList.add("visible");
@@ -684,14 +890,17 @@ byId("firmware-form").addEventListener(
             );
 
             showFirmwareResult(data);
+
         } catch (error) {
             showFirmwareError(error.message);
+
         } finally {
             button.disabled = !activePlatform;
             button.textContent = "Check firmware";
         }
     }
 );
+
 
 byId("platform-switcher").addEventListener(
     "click",
@@ -705,6 +914,7 @@ byId("platform-switcher").addEventListener(
         await selectPlatform(button.dataset.platform);
     }
 );
+
 
 async function refreshDashboard() {
     const button = byId("refresh-button");
@@ -722,9 +932,11 @@ async function refreshDashboard() {
     button.textContent = "Refresh dashboard";
 }
 
+
 byId("refresh-button").addEventListener(
     "click",
     refreshDashboard
 );
+
 
 refreshDashboard();

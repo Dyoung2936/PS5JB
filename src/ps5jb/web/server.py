@@ -20,6 +20,7 @@ from ps5jb.config import (
 
 from ps5jb.diagnostics import run_diagnostics
 from ps5jb.firmware import assess_firmware
+from ps5jb.ps4_firmware import assess_ps4_firmware
 
 from ps5jb.integrity import (
     IntegrityError,
@@ -224,10 +225,10 @@ def create_app(test_config=None):
     @app.get("/api/firmware/check")
     def api_firmware_check():
         """
-        Check a version against the selected platform's source.
+        Check a version against the selected platform's sources.
 
-        PS4 and PS5 are intentionally handled separately.
-        No platform is assumed when none has been selected.
+        PS4 returns multiple independent source assessments.
+        PS5 continues to use its existing research source.
         """
 
         platform = request.args.get(
@@ -260,14 +261,13 @@ def create_app(test_config=None):
             }), 400
 
         if platform == "PS4":
-            return jsonify({
-                "available": False,
-                "platform": "PS4",
-                "error": (
-                    "PS4 firmware research is not integrated yet. "
-                    "No PS5 source has been applied to this PS4 lookup."
-                ),
-            }), 501
+            try:
+                result = assess_ps4_firmware(version)
+
+            except ValueError as exc:
+                return jsonify({"error": str(exc)}), 400
+
+            return jsonify(result.to_dict())
 
         try:
             result = assess_firmware(version)

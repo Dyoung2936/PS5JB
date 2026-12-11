@@ -75,7 +75,7 @@ class WebTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"/api/console/select", response.data)
-        self.assertIn(b"activePlatform", response.data)
+        self.assertIn(b"showPS4FirmwareResult", response.data)
 
     # ---------------------------------------------------------
     # CONFIGURATION API
@@ -222,7 +222,7 @@ class WebTests(unittest.TestCase):
         self.assertTrue(data["healthy"])
 
     # ---------------------------------------------------------
-    # FIRMWARE API
+    # PS5 FIRMWARE API
     # ---------------------------------------------------------
 
     def test_firmware_api_documented_ps5_version(self):
@@ -263,18 +263,139 @@ class WebTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 400)
 
-    def test_firmware_api_does_not_apply_ps5_source_to_ps4(self):
+    # ---------------------------------------------------------
+    # PS4 FIRMWARE API
+    # ---------------------------------------------------------
+
+    def test_firmware_api_ps4_14_02_returns_separate_sources(self):
         response = self.client.get(
-            "/api/firmware/check?platform=PS4&version=11.00"
+            "/api/firmware/check?platform=PS4&version=14.02"
         )
 
-        self.assertEqual(response.status_code, 501)
+        self.assertEqual(response.status_code, 200)
 
         data = response.get_json()
 
-        self.assertFalse(data["available"])
+        self.assertTrue(data["available"])
         self.assertEqual(data["platform"], "PS4")
-        self.assertIn("not integrated", data["error"])
+        self.assertEqual(data["normalized"], "14.02")
+
+        assessments = {
+            item["source_id"]: item
+            for item in data["assessments"]
+        }
+
+        self.assertIn("goldhen_v2_4b18", assessments)
+        self.assertIn(
+            "goldhen_incremental_changelog",
+            assessments,
+        )
+        self.assertIn(
+            "consolemods_exploit_chart",
+            assessments,
+        )
+
+        self.assertEqual(
+            assessments["goldhen_v2_4b18"]["status"],
+            "not_listed_in_source",
+        )
+
+        self.assertEqual(
+            assessments["goldhen_incremental_changelog"]["status"],
+            "support_addition_recorded",
+        )
+
+        self.assertEqual(
+            assessments["consolemods_exploit_chart"]["status"],
+            "listed_in_community_chart",
+        )
+
+    def test_firmware_api_ps4_5_05_is_in_goldhen_release(self):
+        response = self.client.get(
+            "/api/firmware/check?platform=PS4&version=5.05"
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        data = response.get_json()
+
+        assessments = {
+            item["source_id"]: item
+            for item in data["assessments"]
+        }
+
+        self.assertEqual(
+            assessments["goldhen_v2_4b18"]["status"],
+            "listed_in_source",
+        )
+
+        self.assertEqual(
+            assessments["consolemods_exploit_chart"]["status"],
+            "listed_in_community_chart",
+        )
+
+    def test_firmware_api_ps4_14_04_separates_public_and_private_reports(self):
+        response = self.client.get(
+            "/api/firmware/check?platform=PS4&version=14.04"
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        data = response.get_json()
+
+        assessments = {
+            item["source_id"]: item
+            for item in data["assessments"]
+        }
+
+        self.assertEqual(
+            assessments["consolemods_exploit_chart"]["status"],
+            "no_public_exploit_listed",
+        )
+
+        self.assertEqual(
+            assessments["private_1404_demo_report"]["status"],
+            "reported_private_demo",
+        )
+
+        self.assertIn(
+            "does not establish a public",
+            assessments["private_1404_demo_report"]["explanation"],
+        )
+
+    def test_firmware_api_ps4_invalid_version(self):
+        response = self.client.get(
+            "/api/firmware/check?platform=PS4&version=banana"
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+        data = response.get_json()
+
+        self.assertIn("error", data)
+
+    def test_firmware_api_ps4_unknown_version_remains_unlisted(self):
+        response = self.client.get(
+            "/api/firmware/check?platform=PS4&version=15.00"
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        data = response.get_json()
+
+        assessments = {
+            item["source_id"]: item
+            for item in data["assessments"]
+        }
+
+        self.assertEqual(
+            assessments["consolemods_exploit_chart"]["status"],
+            "not_listed_in_source",
+        )
+
+    # ---------------------------------------------------------
+    # PLATFORM DEFAULTING AND VALIDATION
+    # ---------------------------------------------------------
 
     def test_firmware_api_requires_selection_when_platform_omitted(self):
         config = default_config()
@@ -291,7 +412,10 @@ class WebTests(unittest.TestCase):
 
         data = response.get_json()
 
-        self.assertIn("No platform is selected", data["error"])
+        self.assertIn(
+            "No platform is selected",
+            data["error"],
+        )
 
     def test_firmware_api_uses_selected_platform_when_omitted(self):
         config = default_config()
@@ -302,14 +426,15 @@ class WebTests(unittest.TestCase):
             return_value=config,
         ):
             response = self.client.get(
-                "/api/firmware/check?version=11.00"
+                "/api/firmware/check?version=14.02"
             )
 
-        self.assertEqual(response.status_code, 501)
+        self.assertEqual(response.status_code, 200)
 
         data = response.get_json()
 
         self.assertEqual(data["platform"], "PS4")
+        self.assertEqual(data["normalized"], "14.02")
 
     def test_firmware_api_uses_selected_ps5_when_omitted(self):
         config = default_config()
@@ -368,7 +493,7 @@ class WebTests(unittest.TestCase):
     def test_integrity_api_detects_changed_file(self):
         manifest = self.create_test_manifest()
 
-        # Change the expected size in the temporary manifest.
+        # Change expected size in the temporary manifest.
         # This simulates a difference without modifying README.md.
         manifest["records"][0]["size_bytes"] += 1
 
