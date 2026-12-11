@@ -1,460 +1,16 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0b1020">
-    <title>PS5JB | Research Workbench</title>
 
-    <style>
-        :root {
-            color-scheme: dark;
-            --background: #0b1020;
-            --surface: #121a2b;
-            --surface-light: #18243a;
-            --border: #263650;
-            --text: #e8eef8;
-            --muted: #91a1b9;
-            --blue: #66aaff;
-            --green: #42d392;
-            --yellow: #f4c66a;
-            --red: #ff7373;
-        }
+    <title>PS5JB | PlayStation Research Workbench</title>
 
-        * { box-sizing: border-box; }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            background:
-                radial-gradient(ellipse at top right, #172b4b 0, transparent 38%),
-                var(--background);
-            color: var(--text);
-            font-family: Inter, system-ui, -apple-system, sans-serif;
-            line-height: 1.5;
-        }
-
-        button, input { font: inherit; }
-        button { cursor: pointer; }
-
-        .app-shell {
-            width: min(1160px, calc(100% - 36px));
-            margin: 0 auto;
-        }
-
-        .topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-            padding: 22px 0;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 13px;
-        }
-
-        .brand-mark {
-            display: grid;
-            place-items: center;
-            width: 44px;
-            height: 44px;
-            border: 1px solid #416da5;
-            border-radius: 12px;
-            background: #16335a;
-            color: #9ccaff;
-            font-weight: 800;
-            letter-spacing: -1px;
-        }
-
-        .brand-name {
-            margin: 0;
-            font-size: 19px;
-            font-weight: 750;
-            letter-spacing: 1px;
-        }
-
-        .brand-subtitle {
-            margin: 2px 0 0;
-            color: var(--muted);
-            font-size: 12px;
-        }
-
-        .local-indicator {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: var(--green);
-            font-size: 12px;
-            font-weight: 650;
-            letter-spacing: .7px;
-        }
-
-        .indicator-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--green);
-            box-shadow: 0 0 12px #42d39288;
-        }
-
-        main { padding: 30px 0 48px; }
-
-        .hero {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 24px;
-            margin-bottom: 25px;
-        }
-
-        .eyebrow {
-            margin: 0 0 8px;
-            color: var(--blue);
-            font-size: 11px;
-            font-weight: 750;
-            letter-spacing: 1.6px;
-            text-transform: uppercase;
-        }
-
-        h1 {
-            margin: 0;
-            font-size: clamp(28px, 5vw, 39px);
-            line-height: 1.15;
-            letter-spacing: -1.2px;
-        }
-
-        .hero-description {
-            max-width: 620px;
-            margin: 12px 0 0;
-            color: var(--muted);
-            font-size: 14px;
-        }
-
-        .refresh-button, .primary-button {
-            padding: 10px 15px;
-            border: 1px solid #37659d;
-            border-radius: 9px;
-            background: #17365d;
-            color: #d5e8ff;
-            font-size: 13px;
-            font-weight: 650;
-        }
-
-        .refresh-button:hover, .primary-button:hover {
-            background: #214b7d;
-        }
-
-        button:disabled {
-            cursor: wait;
-            opacity: .6;
-        }
-
-        .summary-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 14px;
-            margin-bottom: 18px;
-        }
-
-        .summary-card, .panel {
-            min-width: 0;
-            border: 1px solid var(--border);
-            border-radius: 13px;
-            background: linear-gradient(145deg, var(--surface-light), var(--surface));
-            box-shadow: 0 12px 30px #00000018;
-        }
-
-        .summary-card { padding: 17px 19px; }
-
-        .summary-label, .panel-kicker {
-            color: var(--muted);
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-        }
-
-        .summary-value {
-            margin-top: 5px;
-            font-size: 23px;
-            font-weight: 750;
-        }
-
-        .summary-detail {
-            margin-top: 2px;
-            color: var(--muted);
-            font-size: 12px;
-            overflow-wrap: anywhere;
-        }
-
-        .content-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 18px;
-        }
-
-        .panel { padding: 21px; }
-
-        .panel-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 12px;
-            margin-bottom: 17px;
-        }
-
-        .panel h2 {
-            margin: 3px 0 0;
-            font-size: 18px;
-            letter-spacing: -.3px;
-        }
-
-        .panel-description {
-            margin: 7px 0 0;
-            color: var(--muted);
-            font-size: 13px;
-        }
-
-        .status-badge {
-            display: inline-flex;
-            align-items: center;
-            padding: 5px 9px;
-            border: 1px solid var(--border);
-            border-radius: 99px;
-            background: #ffffff08;
-            color: var(--muted);
-            font-size: 11px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .status-pass, .status-match {
-            border-color: #287b5c;
-            background: #17463455;
-            color: var(--green);
-        }
-
-        .status-warn, .status-changed {
-            border-color: #80672e;
-            background: #51401b55;
-            color: var(--yellow);
-        }
-
-        .status-fail, .status-missing, .status-invalid, .status-error {
-            border-color: #873d45;
-            background: #521e2855;
-            color: var(--red);
-        }
-
-        .status-info {
-            color: var(--blue);
-        }
-
-        .info-list {
-            display: grid;
-            gap: 0;
-            margin: 0;
-        }
-
-        .info-row {
-            display: flex;
-            justify-content: space-between;
-            gap: 15px;
-            padding: 13px 0;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .info-row:last-child { border-bottom: 0; }
-
-        .info-row dt {
-            color: var(--muted);
-            font-size: 13px;
-        }
-
-        .info-row dd {
-            margin: 0;
-            font-size: 13px;
-            font-weight: 650;
-            text-align: right;
-            overflow-wrap: anywhere;
-        }
-
-        .count-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
-            margin-bottom: 15px;
-        }
-
-        .count-card {
-            padding: 10px 6px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            background: #0c1423;
-            text-align: center;
-        }
-
-        .count-card strong {
-            display: block;
-            font-size: 19px;
-        }
-
-        .count-card span {
-            color: var(--muted);
-            font-size: 10px;
-            font-weight: 700;
-        }
-
-        .result-list {
-            display: grid;
-            gap: 8px;
-            margin: 0;
-            padding: 0;
-            list-style: none;
-        }
-
-        .result-row {
-            display: grid;
-            grid-template-columns: auto minmax(0, 1fr);
-            align-items: start;
-            gap: 10px;
-            padding: 10px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            background: #0c1423;
-        }
-
-        .result-name {
-            font-size: 12px;
-            font-weight: 700;
-            overflow-wrap: anywhere;
-        }
-
-        .result-detail {
-            margin-top: 2px;
-            color: var(--muted);
-            font-size: 11px;
-            overflow-wrap: anywhere;
-        }
-
-        .integrity-list {
-            max-height: 340px;
-            overflow-y: auto;
-        }
-
-        .wide-panel { grid-column: 1 / -1; }
-
-        .firmware-form {
-            display: flex;
-            align-items: flex-end;
-            gap: 10px;
-            max-width: 600px;
-            margin-top: 19px;
-        }
-
-        .field { flex: 1; min-width: 0; }
-
-        .field label {
-            display: block;
-            margin-bottom: 7px;
-            color: var(--muted);
-            font-size: 12px;
-            font-weight: 650;
-        }
-
-        .field input {
-            width: 100%;
-            padding: 11px 12px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            outline: none;
-            background: #0b1322;
-            color: var(--text);
-        }
-
-        .field input:focus {
-            border-color: var(--blue);
-            box-shadow: 0 0 0 3px #66aaff20;
-        }
-
-        .firmware-result {
-            display: none;
-            max-width: 720px;
-            margin-top: 18px;
-            padding: 15px;
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            background: #0c1423;
-        }
-
-        .firmware-result.visible { display: block; }
-
-        .firmware-result h3 {
-            margin: 0 0 8px;
-            font-size: 15px;
-        }
-
-        .firmware-result p {
-            margin: 6px 0;
-            color: var(--muted);
-            font-size: 12px;
-            overflow-wrap: anywhere;
-        }
-
-        .firmware-result a { color: var(--blue); }
-
-        .research-note {
-            max-width: 750px;
-            margin: 17px 0 0;
-            padding: 11px 13px;
-            border-left: 3px solid var(--yellow);
-            background: #51401b22;
-            color: var(--muted);
-            font-size: 12px;
-        }
-
-        .error-message { color: var(--red) !important; }
-
-        footer {
-            display: flex;
-            justify-content: space-between;
-            gap: 15px;
-            padding: 18px 0 25px;
-            border-top: 1px solid var(--border);
-            color: var(--muted);
-            font-size: 11px;
-        }
-
-        @media (max-width: 900px) {
-            .summary-grid { grid-template-columns: repeat(2, 1fr); }
-            .content-grid { grid-template-columns: 1fr; }
-            .wide-panel { grid-column: auto; }
-        }
-
-        @media (max-width: 460px) {
-            .app-shell { width: min(100% - 22px, 1160px); }
-            .panel { padding: 15px; }
-            .summary-grid { grid-template-columns: 1fr; }
-
-            .hero {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
-            .firmware-form {
-                align-items: stretch;
-                flex-direction: column;
-            }
-
-            .firmware-form button { min-height: 42px; }
-            footer { flex-direction: column; }
-        }
-    </style>
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/dashboard.css') }}"
+    >
 </head>
 
 <body>
@@ -465,7 +21,9 @@
             <div class="brand-mark">PS</div>
             <div>
                 <p class="brand-name">PS5JB</p>
-                <p class="brand-subtitle">Firmware Research Workbench</p>
+                <p class="brand-subtitle">
+                    PlayStation Research Workbench
+                </p>
             </div>
         </div>
 
@@ -481,37 +39,60 @@
                 <p class="eyebrow">Research and preparation</p>
                 <h1>Dashboard</h1>
                 <p class="hero-description">
-                    Your local workspace for PS5 firmware research,
-                    environment checks, and preparation records.
+                    Your local workspace for PS4 and PS5 profiles,
+                    firmware research, environment checks, and
+                    project integrity.
                 </p>
             </div>
 
-            <button class="refresh-button" id="refresh-button" type="button">
+            <button
+                class="refresh-button"
+                id="refresh-button"
+                type="button"
+            >
                 Refresh dashboard
             </button>
         </section>
 
-        <section class="summary-grid" aria-label="Application overview">
+        <section
+            class="summary-grid"
+            aria-label="Application overview"
+        >
             <article class="summary-card">
-                <div class="summary-label">Console configuration</div>
-                <div class="summary-value" id="console-summary">Loading</div>
-                <div class="summary-detail" id="console-summary-detail">
-                    Checking saved settings
+                <div class="summary-label">Selected console</div>
+                <div class="summary-value" id="console-summary">
+                    Loading
+                </div>
+                <div
+                    class="summary-detail"
+                    id="console-summary-detail"
+                >
+                    Loading saved profiles
                 </div>
             </article>
 
             <article class="summary-card">
                 <div class="summary-label">Environment health</div>
-                <div class="summary-value" id="health-summary">Loading</div>
-                <div class="summary-detail" id="health-summary-detail">
+                <div class="summary-value" id="health-summary">
+                    Loading
+                </div>
+                <div
+                    class="summary-detail"
+                    id="health-summary-detail"
+                >
                     Running diagnostics
                 </div>
             </article>
 
             <article class="summary-card">
                 <div class="summary-label">Project integrity</div>
-                <div class="summary-value" id="integrity-summary">Loading</div>
-                <div class="summary-detail" id="integrity-detail">
+                <div class="summary-value" id="integrity-summary">
+                    Loading
+                </div>
+                <div
+                    class="summary-detail"
+                    id="integrity-detail"
+                >
                     Checking saved baseline
                 </div>
             </article>
@@ -519,54 +100,161 @@
             <article class="summary-card">
                 <div class="summary-label">Application version</div>
                 <div class="summary-value">{{ app_version }}</div>
-                <div class="summary-detail">PS5JB local installation</div>
+                <div class="summary-detail">
+                    PS5JB local installation
+                </div>
             </article>
         </section>
 
         <section class="content-grid">
 
+            <!-- PLATFORM SELECTOR -->
+
+            <article class="panel wide-panel">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-kicker">
+                            Console platform
+                        </div>
+                        <h2>Select a platform</h2>
+                        <p class="panel-description">
+                            Switch between your separately saved PS4
+                            and PS5 profiles.
+                        </p>
+                    </div>
+
+                    <span
+                        class="status-badge"
+                        id="console-badge"
+                    >
+                        Loading
+                    </span>
+                </div>
+
+                <div
+                    class="platform-switcher"
+                    id="platform-switcher"
+                    role="group"
+                    aria-label="Select PlayStation platform"
+                >
+                    <button
+                        class="platform-button"
+                        type="button"
+                        data-platform="PS4"
+                        aria-pressed="false"
+                    >
+                        <span class="platform-name">PlayStation 4</span>
+                        <span class="platform-detail">
+                            Original · Slim · Pro
+                        </span>
+                    </button>
+
+                    <button
+                        class="platform-button"
+                        type="button"
+                        data-platform="PS5"
+                        aria-pressed="false"
+                    >
+                        <span class="platform-name">PlayStation 5</span>
+                        <span class="platform-detail">
+                            Original · Slim · Pro
+                        </span>
+                    </button>
+                </div>
+
+                <p
+                    class="selection-message"
+                    id="console-selection-status"
+                    aria-live="polite"
+                >
+                    Select PS4 or PS5 to view its saved profile.
+                </p>
+            </article>
+
+            <!-- SELECTED CONSOLE PROFILE -->
+
             <article class="panel">
                 <div class="panel-header">
                     <div>
-                        <div class="panel-kicker">Saved settings</div>
-                        <h2>Console Configuration</h2>
+                        <div class="panel-kicker">
+                            Saved settings
+                        </div>
+                        <h2 id="active-platform-title">
+                            Console Configuration
+                        </h2>
                         <p class="panel-description">
-                            Information currently stored by PS5JB.
+                            Details stored in the selected platform profile.
                         </p>
                     </div>
-                    <span class="status-badge" id="console-badge">Loading</span>
                 </div>
 
                 <dl class="info-list">
                     <div class="info-row">
-                        <dt>Console IP address</dt>
-                        <dd id="console-ip">Loading...</dd>
+                        <dt>Platform</dt>
+                        <dd id="console-platform">Not selected</dd>
                     </div>
+
+                    <div class="info-row">
+                        <dt>Console model</dt>
+                        <dd id="console-model">Not configured</dd>
+                    </div>
+
+                    <div class="info-row">
+                        <dt>Model number</dt>
+                        <dd id="console-model-number">
+                            Not configured
+                        </dd>
+                    </div>
+
+                    <div class="info-row">
+                        <dt>IP address</dt>
+                        <dd id="console-ip">Not configured</dd>
+                    </div>
+
                     <div class="info-row">
                         <dt>Firmware version</dt>
-                        <dd id="console-firmware">Loading...</dd>
+                        <dd id="console-firmware">
+                            Not configured
+                        </dd>
                     </div>
+
                     <div class="info-row">
                         <dt>Dashboard theme</dt>
-                        <dd id="console-theme">Loading...</dd>
+                        <dd id="console-theme">Loading</dd>
                     </div>
+
                     <div class="info-row">
                         <dt>Confirm actions</dt>
-                        <dd id="console-confirm">Loading...</dd>
+                        <dd id="console-confirm">Loading</dd>
                     </div>
                 </dl>
+
+                <p class="research-note">
+                    These are saved configuration details. PS5JB does
+                    not automatically detect or connect to a console.
+                </p>
             </article>
+
+            <!-- SYSTEM DIAGNOSTICS -->
 
             <article class="panel">
                 <div class="panel-header">
                     <div>
-                        <div class="panel-kicker">Kali Linux environment</div>
+                        <div class="panel-kicker">
+                            Kali Linux environment
+                        </div>
                         <h2>System Diagnostics</h2>
                         <p class="panel-description">
                             Results from the local environment checks.
                         </p>
                     </div>
-                    <span class="status-badge" id="diagnostic-badge">Loading</span>
+
+                    <span
+                        class="status-badge"
+                        id="diagnostic-badge"
+                    >
+                        Loading
+                    </span>
                 </div>
 
                 <div class="count-grid">
@@ -574,42 +262,62 @@
                         <strong id="count-pass">–</strong>
                         <span>PASS</span>
                     </div>
+
                     <div class="count-card">
                         <strong id="count-warn">–</strong>
                         <span>WARN</span>
                     </div>
+
                     <div class="count-card">
                         <strong id="count-fail">–</strong>
                         <span>FAIL</span>
                     </div>
+
                     <div class="count-card">
                         <strong id="count-info">–</strong>
                         <span>INFO</span>
                     </div>
                 </div>
 
-                <ul class="result-list" id="diagnostic-results">
+                <ul
+                    class="result-list"
+                    id="diagnostic-results"
+                >
                     <li class="result-row">
                         <span class="status-badge">...</span>
                         <div>
-                            <div class="result-name">Loading diagnostics</div>
-                            <div class="result-detail">Contacting local API...</div>
+                            <div class="result-name">
+                                Loading diagnostics
+                            </div>
+                            <div class="result-detail">
+                                Contacting local API...
+                            </div>
                         </div>
                     </li>
                 </ul>
             </article>
 
+            <!-- PROJECT INTEGRITY -->
+
             <article class="panel wide-panel">
                 <div class="panel-header">
                     <div>
-                        <div class="panel-kicker">SHA-256 file verification</div>
+                        <div class="panel-kicker">
+                            SHA-256 file verification
+                        </div>
                         <h2>Project Integrity</h2>
                         <p class="panel-description">
-                            Compares selected project files against your
-                            saved local integrity baseline.
+                            Compares selected project files against
+                            your saved local integrity baseline.
                         </p>
                     </div>
-                    <span class="status-badge" id="integrity-badge">Loading</span>
+
+                    <span
+                        class="status-badge"
+                        id="integrity-badge"
+                    >
+                        Loading
+                    </span>
                 </div>
 
                 <div class="count-grid">
@@ -617,14 +325,17 @@
                         <strong id="integrity-match">–</strong>
                         <span>MATCH</span>
                     </div>
+
                     <div class="count-card">
                         <strong id="integrity-changed">–</strong>
                         <span>CHANGED</span>
                     </div>
+
                     <div class="count-card">
                         <strong id="integrity-missing">–</strong>
                         <span>MISSING</span>
                     </div>
+
                     <div class="count-card">
                         <strong id="integrity-invalid">–</strong>
                         <span>INVALID</span>
@@ -636,17 +347,23 @@
                         <dt>Baseline created</dt>
                         <dd id="integrity-created">Loading...</dd>
                     </div>
+
                     <div class="info-row">
                         <dt>Files recorded</dt>
                         <dd id="integrity-files">Loading...</dd>
                     </div>
                 </dl>
 
-                <ul class="result-list integrity-list" id="integrity-results">
+                <ul
+                    class="result-list integrity-list"
+                    id="integrity-results"
+                >
                     <li class="result-row">
                         <span class="status-badge">...</span>
                         <div>
-                            <div class="result-name">Checking integrity</div>
+                            <div class="result-name">
+                                Checking integrity
+                            </div>
                             <div class="result-detail">
                                 Comparing files with the saved baseline...
                             </div>
@@ -662,22 +379,38 @@
                 </p>
             </article>
 
+            <!-- FIRMWARE RESEARCH -->
+
             <article class="panel wide-panel">
                 <div class="panel-header">
                     <div>
-                        <div class="panel-kicker">Source-backed lookup</div>
+                        <div class="panel-kicker">
+                            Source-backed lookup
+                        </div>
                         <h2>Firmware Research</h2>
                         <p class="panel-description">
-                            Check whether a firmware version appears in the
-                            project's documented research source.
+                            Check a firmware version against the
+                            research source for the selected platform.
                         </p>
                     </div>
-                    <span class="status-badge status-info">Research only</span>
+
+                    <span
+                        class="status-badge status-info"
+                        id="firmware-platform-badge"
+                    >
+                        Select a platform
+                    </span>
                 </div>
 
-                <form class="firmware-form" id="firmware-form">
+                <form
+                    class="firmware-form"
+                    id="firmware-form"
+                >
                     <div class="field">
-                        <label for="firmware-version">Firmware version</label>
+                        <label for="firmware-version">
+                            Firmware version
+                        </label>
+
                         <input
                             id="firmware-version"
                             name="version"
@@ -685,20 +418,30 @@
                             placeholder="Example: 13.60"
                             autocomplete="off"
                             required
+                            disabled
                         >
                     </div>
 
-                    <button class="primary-button" id="firmware-submit" type="submit">
+                    <button
+                        class="primary-button"
+                        id="firmware-submit"
+                        type="submit"
+                        disabled
+                    >
                         Check firmware
                     </button>
                 </form>
 
-                <div class="firmware-result" id="firmware-result" aria-live="polite"></div>
+                <div
+                    class="firmware-result"
+                    id="firmware-result"
+                    aria-live="polite"
+                ></div>
 
                 <p class="research-note">
-                    Being listed in a research source does not guarantee
-                    that a jailbreak will work. Not being listed does not
-                    prove that no research exists for that version.
+                    A firmware version being listed in a research source
+                    does not guarantee that a jailbreak will work.
+                    PS4 and PS5 research sources are kept separate.
                     This lookup is informational only.
                 </p>
             </article>
@@ -708,394 +451,17 @@
 
     <footer>
         <span>PS5JB {{ app_version }} · Local dashboard</span>
-        <span>No console or network actions are performed by this page.</span>
+        <span>
+            No console or network actions are performed by this page.
+        </span>
     </footer>
 
 </div>
 
-<script>
-"use strict";
-
-const byId = (id) => document.getElementById(id);
-
-async function getJSON(path) {
-    const response = await fetch(path, {
-        method: "GET",
-        headers: { "Accept": "application/json" },
-        cache: "no-store"
-    });
-
-    let data;
-
-    try {
-        data = await response.json();
-    } catch {
-        throw new Error("The server returned an invalid JSON response.");
-    }
-
-    if (!response.ok) {
-        throw new Error(
-            data.error || data.message || `Request failed: HTTP ${response.status}`
-        );
-    }
-
-    return data;
-}
-
-function setText(id, value) {
-    byId(id).textContent = value ?? "Not available";
-}
-
-function setBadge(element, label, status = "") {
-    element.textContent = label;
-    element.className = "status-badge";
-
-    if (status) {
-        element.classList.add(`status-${status.toLowerCase()}`);
-    }
-}
-
-function showErrorRow(list, message) {
-    list.replaceChildren();
-
-    const row = document.createElement("li");
-    row.className = "result-row error-message";
-    row.textContent = message;
-
-    list.appendChild(row);
-}
-
-async function loadConfiguration() {
-    try {
-        const data = await getJSON("/api/status");
-        const consoleData = data.console || {};
-        const preferences = data.preferences || {};
-        const configured = Boolean(data.console_configured);
-
-        setText("console-summary", configured ? "Configured" : "Not configured");
-
-        setText(
-            "console-summary-detail",
-            configured
-                ? "Console information is saved"
-                : "No console information saved yet"
-        );
-
-        setText("console-ip", consoleData.ip_address || "Not configured");
-        setText("console-firmware", consoleData.firmware || "Not configured");
-        setText("console-theme", preferences.theme || "system");
-        setText(
-            "console-confirm",
-            preferences.confirm_actions === true ? "Enabled" : "Disabled"
-        );
-
-        setBadge(
-            byId("console-badge"),
-            configured ? "Configured" : "Not configured",
-            configured ? "pass" : "info"
-        );
-    } catch (error) {
-        setText("console-summary", "Unavailable");
-        setText("console-summary-detail", error.message);
-        setBadge(byId("console-badge"), "API error", "error");
-
-        setText("console-ip", "Unable to load");
-        setText("console-firmware", "Unable to load");
-        setText("console-theme", "Unable to load");
-        setText("console-confirm", "Unable to load");
-    }
-}
-
-function makeResultRow(name, detail, status) {
-    const row = document.createElement("li");
-    row.className = "result-row";
-
-    const state = String(status || "INFO").toLowerCase();
-
-    const stateBadge = document.createElement("span");
-    stateBadge.className = "status-badge";
-    stateBadge.textContent = status || "INFO";
-
-    if ([
-        "pass", "warn", "fail", "info",
-        "match", "changed", "missing", "invalid"
-    ].includes(state)) {
-        stateBadge.classList.add(`status-${state}`);
-    }
-
-    const content = document.createElement("div");
-
-    const title = document.createElement("div");
-    title.className = "result-name";
-    title.textContent = name || "Unnamed result";
-
-    const description = document.createElement("div");
-    description.className = "result-detail";
-    description.textContent = detail || "";
-
-    content.append(title, description);
-    row.append(stateBadge, content);
-
-    return row;
-}
-
-async function loadDiagnostics() {
-    const list = byId("diagnostic-results");
-
-    try {
-        const data = await getJSON("/api/diagnostics");
-        const summary = data.summary || {};
-        const results = Array.isArray(data.results) ? data.results : [];
-
-        setText("count-pass", summary.PASS ?? 0);
-        setText("count-warn", summary.WARN ?? 0);
-        setText("count-fail", summary.FAIL ?? 0);
-        setText("count-info", summary.INFO ?? 0);
-
-        const failed = Number(summary.FAIL || 0);
-        const warnings = Number(summary.WARN || 0);
-
-        setText(
-            "health-summary",
-            failed > 0 ? "Attention" : warnings > 0 ? "Warnings" : "Healthy"
-        );
-
-        setText(
-            "health-summary-detail",
-            `${summary.PASS || 0} of ${results.length} checks passed`
-        );
-
-        setBadge(
-            byId("diagnostic-badge"),
-            failed > 0 ? "Issues found" : warnings > 0 ? "Review" : "All checks passed",
-            failed > 0 ? "fail" : warnings > 0 ? "warn" : "pass"
-        );
-
-        list.replaceChildren();
-
-        if (results.length === 0) {
-            showErrorRow(list, "No diagnostic results were returned.");
-            return;
-        }
-
-        for (const result of results) {
-            list.appendChild(
-                makeResultRow(
-                    result.name,
-                    result.detail,
-                    result.status
-                )
-            );
-        }
-    } catch (error) {
-        setText("health-summary", "Unavailable");
-        setText("health-summary-detail", error.message);
-        setBadge(byId("diagnostic-badge"), "API error", "error");
-        showErrorRow(list, error.message);
-    }
-}
-
-async function loadIntegrity() {
-    const list = byId("integrity-results");
-
-    try {
-        const data = await getJSON("/api/integrity");
-
-        if (!data.available) {
-            setText("integrity-summary", "Not created");
-            setText("integrity-detail", data.message || "No baseline is available.");
-            setBadge(byId("integrity-badge"), data.status || "Unavailable", "info");
-
-            setText("integrity-created", "Not available");
-            setText("integrity-files", "0");
-
-            for (const id of [
-                "integrity-match",
-                "integrity-changed",
-                "integrity-missing",
-                "integrity-invalid"
-            ]) {
-                setText(id, "–");
-            }
-
-            showErrorRow(
-                list,
-                data.message || data.error || "No integrity baseline is available."
-            );
-            return;
-        }
-
-        const summary = data.summary || {};
-        const results = Array.isArray(data.results) ? data.results : [];
-
-        setText("integrity-match", summary.MATCH ?? 0);
-        setText("integrity-changed", summary.CHANGED ?? 0);
-        setText("integrity-missing", summary.MISSING ?? 0);
-        setText("integrity-invalid", summary.INVALID ?? 0);
-
-        setText("integrity-created", data.created_at || "Unknown");
-        setText("integrity-files", data.file_count ?? results.length);
-
-        if (data.healthy) {
-            setText("integrity-summary", "Verified");
-            setText(
-                "integrity-detail",
-                `${summary.MATCH || 0} of ${data.file_count} files match`
-            );
-            setBadge(byId("integrity-badge"), "All files match", "match");
-        } else {
-            setText("integrity-summary", "Review needed");
-            setText(
-                "integrity-detail",
-                `${summary.CHANGED || 0} changed, ` +
-                `${summary.MISSING || 0} missing, ` +
-                `${summary.INVALID || 0} invalid`
-            );
-            setBadge(byId("integrity-badge"), "Differences found", "changed");
-        }
-
-        list.replaceChildren();
-
-        if (results.length === 0) {
-            showErrorRow(list, "The integrity manifest contains no file records.");
-            return;
-        }
-
-        for (const result of results) {
-            let detail = result.path;
-
-            if (result.status === "CHANGED") {
-                detail +=
-                    ` · expected ${result.expected_size_bytes} bytes,` +
-                    ` found ${result.actual_size_bytes} bytes`;
-            }
-
-            list.appendChild(
-                makeResultRow(
-                    result.path,
-                    detail,
-                    result.status
-                )
-            );
-        }
-    } catch (error) {
-        setText("integrity-summary", "Unavailable");
-        setText("integrity-detail", error.message);
-        setBadge(byId("integrity-badge"), "API error", "error");
-        showErrorRow(list, error.message);
-    }
-}
-
-function showFirmwareResult(data) {
-    const container = byId("firmware-result");
-    container.replaceChildren();
-    container.classList.add("visible");
-
-    const listed = data.status === "listed_in_source";
-
-    const heading = document.createElement("h3");
-    heading.textContent = listed
-        ? "Version appears in the documented source"
-        : "Version not found in the documented source";
-
-    const stateBadge = document.createElement("span");
-    stateBadge.className =
-        `status-badge ${listed ? "status-pass" : "status-warn"}`;
-    stateBadge.textContent = listed ? "LISTED" : "NOT LISTED";
-
-    const version = document.createElement("p");
-    version.textContent =
-        `Version: ${data.normalized || data.input || "Unknown"}`;
-
-    const source = document.createElement("p");
-    source.textContent = `Source: ${data.source || "Not available"}`;
-
-    const checked = document.createElement("p");
-    checked.textContent =
-        `Source checked: ${data.source_checked_on || "Unknown"}`;
-
-    const explanation = document.createElement("p");
-    explanation.textContent = data.explanation || "";
-
-    container.append(heading, stateBadge, version, source, checked, explanation);
-
-    if (
-        typeof data.source_url === "string" &&
-        /^https?:\/\//i.test(data.source_url)
-    ) {
-        const linkLine = document.createElement("p");
-        const link = document.createElement("a");
-
-        link.href = data.source_url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "Open research source";
-
-        linkLine.appendChild(link);
-        container.appendChild(linkLine);
-    }
-}
-
-byId("firmware-form").addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    const version = byId("firmware-version").value.trim();
-    const button = byId("firmware-submit");
-    const result = byId("firmware-result");
-
-    if (!version) return;
-
-    button.disabled = true;
-    button.textContent = "Checking...";
-    result.replaceChildren();
-
-    const message = document.createElement("p");
-    message.textContent = "Checking the documented source...";
-    result.appendChild(message);
-    result.classList.add("visible");
-
-    try {
-        const query = new URLSearchParams({ version });
-        const data = await getJSON(
-            `/api/firmware/check?${query.toString()}`
-        );
-
-        showFirmwareResult(data);
-    } catch (error) {
-        result.replaceChildren();
-
-        const errorText = document.createElement("p");
-        errorText.className = "error-message";
-        errorText.textContent = error.message;
-
-        result.appendChild(errorText);
-        result.classList.add("visible");
-    } finally {
-        button.disabled = false;
-        button.textContent = "Check firmware";
-    }
-});
-
-async function refreshDashboard() {
-    const button = byId("refresh-button");
-
-    button.disabled = true;
-    button.textContent = "Refreshing...";
-
-    await Promise.all([
-        loadConfiguration(),
-        loadDiagnostics(),
-        loadIntegrity()
-    ]);
-
-    button.disabled = false;
-    button.textContent = "Refresh dashboard";
-}
-
-byId("refresh-button").addEventListener("click", refreshDashboard);
-
-refreshDashboard();
-</script>
+<script
+    src="{{ url_for('static', filename='js/dashboard.js') }}"
+    defer
+></script>
 
 </body>
 </html>

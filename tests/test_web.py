@@ -48,7 +48,7 @@ class WebTests(unittest.TestCase):
         return manifest
 
     # ---------------------------------------------------------
-    # DASHBOARD
+    # DASHBOARD AND STATIC ASSETS
     # ---------------------------------------------------------
 
     def test_homepage_loads(self):
@@ -56,6 +56,26 @@ class WebTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"PS5JB", response.data)
+        self.assertIn(b"PlayStation 4", response.data)
+        self.assertIn(b"PlayStation 5", response.data)
+        self.assertIn(b"platform-switcher", response.data)
+
+    def test_dashboard_stylesheet_is_served(self):
+        response = self.client.get(
+            "/static/css/dashboard.css"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b".platform-switcher", response.data)
+
+    def test_dashboard_javascript_is_served(self):
+        response = self.client.get(
+            "/static/js/dashboard.js"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"/api/console/select", response.data)
+        self.assertIn(b"activePlatform", response.data)
 
     # ---------------------------------------------------------
     # CONFIGURATION API
@@ -256,6 +276,23 @@ class WebTests(unittest.TestCase):
         self.assertEqual(data["platform"], "PS4")
         self.assertIn("not integrated", data["error"])
 
+    def test_firmware_api_requires_selection_when_platform_omitted(self):
+        config = default_config()
+
+        with patch(
+            "ps5jb.web.server.load_config",
+            return_value=config,
+        ):
+            response = self.client.get(
+                "/api/firmware/check?version=13.60"
+            )
+
+        self.assertEqual(response.status_code, 409)
+
+        data = response.get_json()
+
+        self.assertIn("No platform is selected", data["error"])
+
     def test_firmware_api_uses_selected_platform_when_omitted(self):
         config = default_config()
         config["selected_platform"] = "PS4"
@@ -273,6 +310,35 @@ class WebTests(unittest.TestCase):
         data = response.get_json()
 
         self.assertEqual(data["platform"], "PS4")
+
+    def test_firmware_api_uses_selected_ps5_when_omitted(self):
+        config = default_config()
+        config["selected_platform"] = "PS5"
+
+        with patch(
+            "ps5jb.web.server.load_config",
+            return_value=config,
+        ):
+            response = self.client.get(
+                "/api/firmware/check?version=13.60"
+            )
+
+        self.assertEqual(response.status_code, 200)
+
+        data = response.get_json()
+
+        self.assertEqual(data["platform"], "PS5")
+        self.assertEqual(
+            data["status"],
+            "listed_in_source",
+        )
+
+    def test_firmware_api_rejects_unknown_platform(self):
+        response = self.client.get(
+            "/api/firmware/check?platform=PS6&version=13.60"
+        )
+
+        self.assertEqual(response.status_code, 400)
 
     # ---------------------------------------------------------
     # INTEGRITY API

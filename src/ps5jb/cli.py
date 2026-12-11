@@ -57,6 +57,8 @@ INTEGRITY_FILES = (
     "src/ps5jb/web/__init__.py",
     "src/ps5jb/web/server.py",
     "src/ps5jb/web/templates/index.html",
+    "src/ps5jb/web/static/css/dashboard.css",
+    "src/ps5jb/web/static/js/dashboard.js",
     "tests/test_config.py",
     "tests/test_diagnostics.py",
     "tests/test_firmware.py",

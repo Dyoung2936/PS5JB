@@ -38,7 +38,7 @@ INTEGRITY_MANIFEST = (
 
 
 def _empty_console_profile():
-    """Return an empty profile for the compatibility API field."""
+    """Return an empty profile when no platform is selected."""
 
     return {
         "model": None,
@@ -223,12 +223,20 @@ def create_app(test_config=None):
 
     @app.get("/api/firmware/check")
     def api_firmware_check():
-        platform = request.args.get("platform", "").strip().upper()
+        """
+        Check a version against the selected platform's source.
+
+        PS4 and PS5 are intentionally handled separately.
+        No platform is assumed when none has been selected.
+        """
+
+        platform = request.args.get(
+            "platform",
+            "",
+        ).strip().upper()
+
         version = request.args.get("version", "")
 
-        # Preserve the old PS5-only dashboard behavior while the
-        # frontend is being updated to send an explicit platform.
-        # Once a platform is selected, that selection takes priority.
         if not platform:
             try:
                 config = load_config()
@@ -236,7 +244,15 @@ def create_app(test_config=None):
             except ConfigError as exc:
                 return jsonify({"error": str(exc)}), 500
 
-            platform = config["selected_platform"] or "PS5"
+            platform = config["selected_platform"]
+
+            if not platform:
+                return jsonify({
+                    "error": (
+                        "No platform is selected. "
+                        "Select PS4 or PS5 before checking firmware."
+                    )
+                }), 409
 
         if platform not in PLATFORMS:
             return jsonify({
