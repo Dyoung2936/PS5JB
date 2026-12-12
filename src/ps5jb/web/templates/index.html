@@ -11,6 +11,10 @@
         rel="stylesheet"
         href="{{ url_for('static', filename='css/dashboard.css') }}"
     >
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/learning.css') }}"
+    >
 </head>
 
 <body>
@@ -21,11 +25,14 @@
             <div class="brand-mark">PS</div>
             <div>
                 <p class="brand-name">PS5JB</p>
-                <p class="brand-subtitle">
-                    PlayStation Research Workbench
-                </p>
+                <p class="brand-subtitle">PlayStation Research Workbench</p>
             </div>
         </div>
+
+        <nav class="top-navigation" aria-label="Main navigation">
+            <a href="#dashboard">Dashboard</a>
+            <a href="#learning-center">Learning Center</a>
+        </nav>
 
         <div class="local-indicator">
             <span class="indicator-dot"></span>
@@ -34,7 +41,7 @@
     </header>
 
     <main>
-        <section class="hero">
+        <section class="hero" id="dashboard">
             <div>
                 <p class="eyebrow">Research and preparation</p>
                 <h1>Dashboard</h1>
@@ -54,45 +61,27 @@
             </button>
         </section>
 
-        <section
-            class="summary-grid"
-            aria-label="Application overview"
-        >
+        <section class="summary-grid" aria-label="Application overview">
             <article class="summary-card">
                 <div class="summary-label">Selected console</div>
-                <div class="summary-value" id="console-summary">
-                    Loading
-                </div>
-                <div
-                    class="summary-detail"
-                    id="console-summary-detail"
-                >
+                <div class="summary-value" id="console-summary">Loading</div>
+                <div class="summary-detail" id="console-summary-detail">
                     Loading saved profiles
                 </div>
             </article>
 
             <article class="summary-card">
                 <div class="summary-label">Environment health</div>
-                <div class="summary-value" id="health-summary">
-                    Loading
-                </div>
-                <div
-                    class="summary-detail"
-                    id="health-summary-detail"
-                >
+                <div class="summary-value" id="health-summary">Loading</div>
+                <div class="summary-detail" id="health-summary-detail">
                     Running diagnostics
                 </div>
             </article>
 
             <article class="summary-card">
                 <div class="summary-label">Project integrity</div>
-                <div class="summary-value" id="integrity-summary">
-                    Loading
-                </div>
-                <div
-                    class="summary-detail"
-                    id="integrity-detail"
-                >
+                <div class="summary-value" id="integrity-summary">Loading</div>
+                <div class="summary-detail" id="integrity-detail">
                     Checking saved baseline
                 </div>
             </article>
@@ -100,35 +89,24 @@
             <article class="summary-card">
                 <div class="summary-label">Application version</div>
                 <div class="summary-value">{{ app_version }}</div>
-                <div class="summary-detail">
-                    PS5JB local installation
-                </div>
+                <div class="summary-detail">PS5JB local installation</div>
             </article>
         </section>
 
         <section class="content-grid">
 
             <!-- PLATFORM SELECTOR -->
-
             <article class="panel wide-panel">
                 <div class="panel-header">
                     <div>
-                        <div class="panel-kicker">
-                            Console platform
-                        </div>
+                        <div class="panel-kicker">Console platform</div>
                         <h2>Select a platform</h2>
                         <p class="panel-description">
-                            Switch between your separately saved PS4
-                            and PS5 profiles.
+                            Switch between your separately saved PS4 and PS5 profiles.
                         </p>
                     </div>
 
-                    <span
-                        class="status-badge"
-                        id="console-badge"
-                    >
-                        Loading
-                    </span>
+                    <span class="status-badge" id="console-badge">Loading</span>
                 </div>
 
                 <div
@@ -144,9 +122,7 @@
                         aria-pressed="false"
                     >
                         <span class="platform-name">PlayStation 4</span>
-                        <span class="platform-detail">
-                            Original · Slim · Pro
-                        </span>
+                        <span class="platform-detail">Original · Slim · Pro</span>
                     </button>
 
                     <button
@@ -156,32 +132,21 @@
                         aria-pressed="false"
                     >
                         <span class="platform-name">PlayStation 5</span>
-                        <span class="platform-detail">
-                            Original · Slim · Pro
-                        </span>
+                        <span class="platform-detail">Original · Slim · Pro</span>
                     </button>
                 </div>
 
-                <p
-                    class="selection-message"
-                    id="console-selection-status"
-                    aria-live="polite"
-                >
+                <p class="selection-message" id="console-selection-status" aria-live="polite">
                     Select PS4 or PS5 to view its saved profile.
                 </p>
             </article>
 
             <!-- SELECTED CONSOLE PROFILE -->
-
             <article class="panel">
                 <div class="panel-header">
                     <div>
-                        <div class="panel-kicker">
-                            Saved settings
-                        </div>
-                        <h2 id="active-platform-title">
-                            Console Configuration
-                        </h2>
+                        <div class="panel-kicker">Saved settings</div>
+                        <h2 id="active-platform-title">Console Configuration</h2>
                         <p class="panel-description">
                             Details stored in the selected platform profile.
                         </p>
@@ -189,228 +154,106 @@
                 </div>
 
                 <dl class="info-list">
-                    <div class="info-row">
-                        <dt>Platform</dt>
-                        <dd id="console-platform">Not selected</dd>
-                    </div>
-
-                    <div class="info-row">
-                        <dt>Console model</dt>
-                        <dd id="console-model">Not configured</dd>
-                    </div>
-
-                    <div class="info-row">
-                        <dt>Model number</dt>
-                        <dd id="console-model-number">
-                            Not configured
-                        </dd>
-                    </div>
-
-                    <div class="info-row">
-                        <dt>IP address</dt>
-                        <dd id="console-ip">Not configured</dd>
-                    </div>
-
-                    <div class="info-row">
-                        <dt>Firmware version</dt>
-                        <dd id="console-firmware">
-                            Not configured
-                        </dd>
-                    </div>
-
-                    <div class="info-row">
-                        <dt>Dashboard theme</dt>
-                        <dd id="console-theme">Loading</dd>
-                    </div>
-
-                    <div class="info-row">
-                        <dt>Confirm actions</dt>
-                        <dd id="console-confirm">Loading</dd>
-                    </div>
+                    <div class="info-row"><dt>Platform</dt><dd id="console-platform">Not selected</dd></div>
+                    <div class="info-row"><dt>Console model</dt><dd id="console-model">Not configured</dd></div>
+                    <div class="info-row"><dt>Model number</dt><dd id="console-model-number">Not configured</dd></div>
+                    <div class="info-row"><dt>IP address</dt><dd id="console-ip">Not configured</dd></div>
+                    <div class="info-row"><dt>Firmware version</dt><dd id="console-firmware">Not configured</dd></div>
+                    <div class="info-row"><dt>Dashboard theme</dt><dd id="console-theme">Loading</dd></div>
+                    <div class="info-row"><dt>Confirm actions</dt><dd id="console-confirm">Loading</dd></div>
                 </dl>
 
                 <p class="research-note">
-                    These are saved configuration details. PS5JB does
-                    not automatically detect or connect to a console.
+                    These are saved configuration details. PS5JB does not automatically detect or connect to a console.
                 </p>
             </article>
 
             <!-- SYSTEM DIAGNOSTICS -->
-
             <article class="panel">
                 <div class="panel-header">
                     <div>
-                        <div class="panel-kicker">
-                            Kali Linux environment
-                        </div>
+                        <div class="panel-kicker">Kali Linux environment</div>
                         <h2>System Diagnostics</h2>
-                        <p class="panel-description">
-                            Results from the local environment checks.
-                        </p>
+                        <p class="panel-description">Results from the local environment checks.</p>
                     </div>
-
-                    <span
-                        class="status-badge"
-                        id="diagnostic-badge"
-                    >
-                        Loading
-                    </span>
+                    <span class="status-badge" id="diagnostic-badge">Loading</span>
                 </div>
 
                 <div class="count-grid">
-                    <div class="count-card">
-                        <strong id="count-pass">–</strong>
-                        <span>PASS</span>
-                    </div>
-
-                    <div class="count-card">
-                        <strong id="count-warn">–</strong>
-                        <span>WARN</span>
-                    </div>
-
-                    <div class="count-card">
-                        <strong id="count-fail">–</strong>
-                        <span>FAIL</span>
-                    </div>
-
-                    <div class="count-card">
-                        <strong id="count-info">–</strong>
-                        <span>INFO</span>
-                    </div>
+                    <div class="count-card"><strong id="count-pass">–</strong><span>PASS</span></div>
+                    <div class="count-card"><strong id="count-warn">–</strong><span>WARN</span></div>
+                    <div class="count-card"><strong id="count-fail">–</strong><span>FAIL</span></div>
+                    <div class="count-card"><strong id="count-info">–</strong><span>INFO</span></div>
                 </div>
 
-                <ul
-                    class="result-list"
-                    id="diagnostic-results"
-                >
+                <ul class="result-list" id="diagnostic-results">
                     <li class="result-row">
                         <span class="status-badge">...</span>
                         <div>
-                            <div class="result-name">
-                                Loading diagnostics
-                            </div>
-                            <div class="result-detail">
-                                Contacting local API...
-                            </div>
+                            <div class="result-name">Loading diagnostics</div>
+                            <div class="result-detail">Contacting local API...</div>
                         </div>
                     </li>
                 </ul>
             </article>
 
             <!-- PROJECT INTEGRITY -->
-
             <article class="panel wide-panel">
                 <div class="panel-header">
                     <div>
-                        <div class="panel-kicker">
-                            SHA-256 file verification
-                        </div>
+                        <div class="panel-kicker">SHA-256 file verification</div>
                         <h2>Project Integrity</h2>
                         <p class="panel-description">
-                            Compares selected project files against
-                            your saved local integrity baseline.
+                            Compares selected project files against your saved local integrity baseline.
                         </p>
                     </div>
-
-                    <span
-                        class="status-badge"
-                        id="integrity-badge"
-                    >
-                        Loading
-                    </span>
+                    <span class="status-badge" id="integrity-badge">Loading</span>
                 </div>
 
                 <div class="count-grid">
-                    <div class="count-card">
-                        <strong id="integrity-match">–</strong>
-                        <span>MATCH</span>
-                    </div>
-
-                    <div class="count-card">
-                        <strong id="integrity-changed">–</strong>
-                        <span>CHANGED</span>
-                    </div>
-
-                    <div class="count-card">
-                        <strong id="integrity-missing">–</strong>
-                        <span>MISSING</span>
-                    </div>
-
-                    <div class="count-card">
-                        <strong id="integrity-invalid">–</strong>
-                        <span>INVALID</span>
-                    </div>
+                    <div class="count-card"><strong id="integrity-match">–</strong><span>MATCH</span></div>
+                    <div class="count-card"><strong id="integrity-changed">–</strong><span>CHANGED</span></div>
+                    <div class="count-card"><strong id="integrity-missing">–</strong><span>MISSING</span></div>
+                    <div class="count-card"><strong id="integrity-invalid">–</strong><span>INVALID</span></div>
                 </div>
 
                 <dl class="info-list">
-                    <div class="info-row">
-                        <dt>Baseline created</dt>
-                        <dd id="integrity-created">Loading...</dd>
-                    </div>
-
-                    <div class="info-row">
-                        <dt>Files recorded</dt>
-                        <dd id="integrity-files">Loading...</dd>
-                    </div>
+                    <div class="info-row"><dt>Baseline created</dt><dd id="integrity-created">Loading...</dd></div>
+                    <div class="info-row"><dt>Files recorded</dt><dd id="integrity-files">Loading...</dd></div>
                 </dl>
 
-                <ul
-                    class="result-list integrity-list"
-                    id="integrity-results"
-                >
+                <ul class="result-list integrity-list" id="integrity-results">
                     <li class="result-row">
                         <span class="status-badge">...</span>
                         <div>
-                            <div class="result-name">
-                                Checking integrity
-                            </div>
-                            <div class="result-detail">
-                                Comparing files with the saved baseline...
-                            </div>
+                            <div class="result-name">Checking integrity</div>
+                            <div class="result-detail">Comparing files with the saved baseline...</div>
                         </div>
                     </li>
                 </ul>
 
                 <p class="research-note">
-                    A local baseline detects changes relative to the
-                    version you recorded. It is not a signed attestation
-                    or proof that files came from a trusted source.
-                    Creating a new baseline replaces the previous reference.
+                    A local baseline detects changes relative to the version you recorded. It is not a signed attestation
+                    or proof that files came from a trusted source. Creating a new baseline replaces the previous reference.
                 </p>
             </article>
 
             <!-- FIRMWARE RESEARCH -->
-
             <article class="panel wide-panel">
                 <div class="panel-header">
                     <div>
-                        <div class="panel-kicker">
-                            Source-backed lookup
-                        </div>
+                        <div class="panel-kicker">Source-backed lookup</div>
                         <h2>Firmware Research</h2>
                         <p class="panel-description">
-                            Check a firmware version against the
-                            research source for the selected platform.
+                            Check a firmware version against the research source for the selected platform.
                         </p>
                     </div>
-
-                    <span
-                        class="status-badge status-info"
-                        id="firmware-platform-badge"
-                    >
-                        Select a platform
-                    </span>
+                    <span class="status-badge status-info" id="firmware-platform-badge">Select a platform</span>
                 </div>
 
-                <form
-                    class="firmware-form"
-                    id="firmware-form"
-                >
+                <form class="firmware-form" id="firmware-form">
                     <div class="field">
-                        <label for="firmware-version">
-                            Firmware version
-                        </label>
-
+                        <label for="firmware-version">Firmware version</label>
                         <input
                             id="firmware-version"
                             name="version"
@@ -422,46 +265,132 @@
                         >
                     </div>
 
-                    <button
-                        class="primary-button"
-                        id="firmware-submit"
-                        type="submit"
-                        disabled
-                    >
+                    <button class="primary-button" id="firmware-submit" type="submit" disabled>
                         Check firmware
                     </button>
                 </form>
 
-                <div
-                    class="firmware-result"
-                    id="firmware-result"
-                    aria-live="polite"
-                ></div>
+                <div class="firmware-result" id="firmware-result" aria-live="polite"></div>
 
                 <p class="research-note">
-                    A firmware version being listed in a research source
-                    does not guarantee that a jailbreak will work.
-                    PS4 and PS5 research sources are kept separate.
-                    This lookup is informational only.
+                    A firmware version being listed in a research source does not guarantee that a jailbreak will work.
+                    PS4 and PS5 research sources are kept separate. This lookup is informational only.
                 </p>
             </article>
+        </section>
 
+        <!-- LEARNING CENTER -->
+        <section class="learning-section panel wide-panel" id="learning-center" aria-labelledby="learning-title">
+            <div class="panel-header learning-heading">
+                <div>
+                    <div class="panel-kicker">Guided learning</div>
+                    <h2 id="learning-title">Learning Center</h2>
+                    <p class="panel-description" id="learning-description">
+                        Loading the PS4 and PS5 learning library...
+                    </p>
+                </div>
+                <span class="status-badge status-info" id="learning-library-status">Loading library</span>
+            </div>
+
+            <div class="learning-intro">
+                <div>
+                    <strong>Learn the system, not just the terminology.</strong>
+                    <p>
+                        Work through the lessons in order or explore a topic. Each lesson includes learning objectives,
+                        a checkpoint, and reviewed reference material where available.
+                    </p>
+                </div>
+                <div class="learning-mode-label">
+                    <span class="learning-mode-dot"></span>
+                    Read-only education
+                </div>
+            </div>
+
+            <div class="learning-progress" aria-live="polite">
+                <div class="learning-progress-header">
+                    <strong>Your learning progress</strong>
+                    <span id="learning-progress-label">0 of 12 lessons complete</span>
+                </div>
+                <div
+                    class="learning-progress-track"
+                    id="learning-progress-track"
+                    role="progressbar"
+                    aria-label="Completed learning lessons"
+                    aria-valuemin="0"
+                    aria-valuemax="12"
+                    aria-valuenow="0"
+                >
+                    <div class="learning-progress-fill" id="learning-progress-fill"></div>
+                </div>
+                <p class="learning-progress-note" id="learning-progress-note">
+                    Completion is stored in this browser on this device.
+                </p>
+            </div>
+
+            <div class="learning-filters" aria-label="Filter learning lessons">
+                <div class="learning-search field">
+                    <label for="learning-search">Search lessons</label>
+                    <input
+                        id="learning-search"
+                        type="search"
+                        placeholder="Search topics, objectives, or checkpoints"
+                        autocomplete="off"
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="learning-level-filter">Difficulty</label>
+                    <select id="learning-level-filter">
+                        <option value="all">All levels</option>
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate">Intermediate</option>
+                        <option value="advanced">Advanced</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="learning-platform-filter">Resource platform</label>
+                    <select id="learning-platform-filter">
+                        <option value="all">All platforms</option>
+                        <option value="PS4">PS4 resources</option>
+                        <option value="PS5">PS5 resources</option>
+                        <option value="PS5 Pro">PS5 Pro resources</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="learning-layout">
+                <aside class="learning-catalog" aria-label="Learning lessons">
+                    <div class="learning-catalog-header">
+                        <h3>Curriculum</h3>
+                        <span id="learning-result-count">12 lessons</span>
+                    </div>
+                    <div class="learning-lesson-list" id="learning-lesson-list">
+                        <p class="learning-loading">Loading lessons...</p>
+                    </div>
+                </aside>
+
+                <article class="learning-detail" id="learning-detail" aria-live="polite">
+                    <div class="learning-loading">Choose a lesson to begin.</div>
+                </article>
+            </div>
+
+            <p class="learning-policy-note" id="learning-policy-note">
+                This library is for read-only education. It does not provide exploit execution, payload delivery,
+                firmware downgrade or bypass, update-blocking network changes, or piracy instructions.
+            </p>
         </section>
     </main>
 
     <footer>
         <span>PS5JB {{ app_version }} · Local dashboard</span>
-        <span>
-            No console or network actions are performed by this page.
-        </span>
+        <span>No console modifications or automated network actions are performed by this page.</span>
     </footer>
-
 </div>
 
 <script
     src="{{ url_for('static', filename='js/dashboard.js') }}"
     defer
 ></script>
-
 </body>
 </html>

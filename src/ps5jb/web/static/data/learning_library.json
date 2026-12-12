@@ -1,0 +1,342 @@
+{
+  "schema_version": 1,
+  "title": "PS5JB Learning Library",
+  "description": "A source-labelled educational library for understanding PlayStation console models, firmware research, safety, recovery, and console security. This library is informational and does not automate console changes or exploit execution.",
+  "last_reviewed": "2026-12-11",
+  "content_policy": {
+    "mode": "read_only_education",
+    "includes": [
+      "console identification",
+      "firmware version identification and source evaluation",
+      "backup and recovery education",
+      "security architecture concepts",
+      "homebrew and preservation concepts",
+      "risk awareness and troubleshooting concepts"
+    ],
+    "excludes": [
+      "exploit execution instructions",
+      "payload download, delivery, or sequencing",
+      "firmware downgrade or bypass procedures",
+      "DNS blackholing or network changes intended to block platform updates",
+      "instructions for pirated games or bypassing payment/licensing"
+    ]
+  },
+  "learning_track": [
+    {
+      "id": "orientation",
+      "order": 1,
+      "title": "Understand the goal and the vocabulary",
+      "level": "beginner",
+      "objectives": [
+        "Distinguish jailbreaking, homebrew, custom firmware, exploits, and developer tools.",
+        "Understand that an exploit is not the same thing as a homebrew enabler or an installed application.",
+        "Define the intended lawful use: research, homebrew development, accessibility, preservation, or experimentation on hardware you own or are authorized to test."
+      ],
+      "checkpoint": "Explain in your own words what you want to do and which features you may lose or put at risk."
+    },
+    {
+      "id": "console-identification",
+      "order": 2,
+      "title": "Identify the exact console",
+      "level": "beginner",
+      "objectives": [
+        "Record the platform (PS4 or PS5), product family (Original, Slim, Pro), exact model number, disc/digital configuration, and region where relevant.",
+        "Use the console information screens and the physical model label; do not infer the exact revision from appearance alone.",
+        "Keep the model number separate from the system-software version."
+      ],
+      "checkpoint": "The profile contains the exact model number and a photo or written transcription of the console label; no unknown value is guessed."
+    },
+    {
+      "id": "firmware-identification",
+      "order": 3,
+      "title": "Read and record system software",
+      "level": "beginner",
+      "objectives": [
+        "Find the system-software version from the console information page.",
+        "Record the complete displayed version string exactly, including any suffix or build information shown.",
+        "Understand that firmware compatibility is version-specific and can differ between PS4 and PS5."
+      ],
+      "checkpoint": "The exact on-screen version is recorded, along with the date it was checked."
+    },
+    {
+      "id": "source-evaluation",
+      "order": 4,
+      "title": "Evaluate compatibility evidence",
+      "level": "intermediate",
+      "objectives": [
+        "Separate official release notes, maintainer documentation, community compatibility charts, archived mirrors, and unverified demonstrations.",
+        "Compare the publication date with the date the underlying event or release occurred.",
+        "Treat a missing entry as unknown unless the source explicitly says otherwise.",
+        "Do not treat a video title, thumbnail, or comment as proof of compatibility."
+      ],
+      "checkpoint": "A firmware assessment lists each source independently and states what each source does and does not establish."
+    },
+    {
+      "id": "backup-and-data",
+      "order": 5,
+      "title": "Protect saves and personal data",
+      "level": "beginner",
+      "objectives": [
+        "Understand the difference between cloud saves, copied saved data, extended storage, and a full console backup.",
+        "Confirm what a backup includes and excludes for the exact console generation.",
+        "Know that restoring a full-console backup can erase data currently on the console."
+      ],
+      "checkpoint": "A backup has completed, the storage device is safely disconnected, and the user has read the restore warnings."
+    },
+    {
+      "id": "usb-and-storage",
+      "order": 6,
+      "title": "Understand USB storage and file systems",
+      "level": "beginner",
+      "objectives": [
+        "Distinguish USB backup media from USB extended game storage and from an M.2 expansion drive.",
+        "Understand that a drive formatted for one console-storage purpose may not be suitable for another.",
+        "Learn how to identify a drive and its contents without formatting or erasing it."
+      ],
+      "checkpoint": "The intended USB device and its existing contents are identified before any format or write operation is considered."
+    },
+    {
+      "id": "security-architecture",
+      "order": 7,
+      "title": "How console security works (conceptual overview)",
+      "level": "advanced",
+      "objectives": [
+        "Understand the high-level roles of the browser/runtime, userland, kernel, hypervisor, secure processors, and code-signing controls.",
+        "Understand why a userland bug alone does not automatically imply a full system compromise.",
+        "Compare PS4 and PS5 security design without assuming that the same technique or compatibility applies to both."
+      ],
+      "checkpoint": "Describe the security layers and explain why separate vulnerabilities or privileges may be required for different capabilities."
+    },
+    {
+      "id": "entrypoint-and-chain-concepts",
+      "order": 8,
+      "title": "Understand exploit-chain terminology",
+      "level": "advanced",
+      "objectives": [
+        "Learn conceptually what an entry point, userland exploit, kernel vulnerability, privilege boundary, loader, and homebrew enabler mean.",
+        "Understand that methods can be firmware-specific, temporary, and sensitive to exact platform revisions.",
+        "Treat this lesson as a conceptual map, not an instruction to trigger an exploit."
+      ],
+      "checkpoint": "Can distinguish an initial entry point from later privilege levels and from the software that launches homebrew."
+    },
+    {
+      "id": "homebrew-and-preservation",
+      "order": 9,
+      "title": "Homebrew, development, and preservation",
+      "level": "intermediate",
+      "objectives": [
+        "Understand the difference between community-made applications, developer tooling, emulation, game backups, and pirated content.",
+        "Learn why provenance, project maintainers, licences, hashes, and release notes matter.",
+        "Prefer open-source projects and documented releases; avoid unknown binaries and fake download pages."
+      ],
+      "checkpoint": "A proposed homebrew project has a known maintainer, a verifiable source location, a licence, and a clearly described purpose."
+    },
+    {
+      "id": "persistence-and-limitations",
+      "order": 10,
+      "title": "Persistence, reboot behaviour, and trade-offs",
+      "level": "intermediate",
+      "objectives": [
+        "Understand the difference between a temporary in-memory state and a persistent firmware modification.",
+        "Learn why shutdowns, crashes, system updates, and service access can affect modified-console environments.",
+        "Check the maintainer's current documentation rather than assuming every method behaves the same way."
+      ],
+      "checkpoint": "The user can explain whether the source describes a temporary or persistent state and what evidence supports that statement."
+    },
+    {
+      "id": "recovery-and-troubleshooting",
+      "order": 11,
+      "title": "Recovery, Safe Mode, and troubleshooting",
+      "level": "beginner",
+      "objectives": [
+        "Know what Safe Mode can do and which options preserve data versus erase it.",
+        "Distinguish repair, update, database rebuild, reset, and system-software reinstallation.",
+        "Record symptoms and error codes before attempting recovery; use official repair guidance for hardware faults."
+      ],
+      "checkpoint": "The user can identify destructive recovery options and knows which backup is available before proceeding."
+    },
+    {
+      "id": "ongoing-research",
+      "order": 12,
+      "title": "Keep research current",
+      "level": "intermediate",
+      "objectives": [
+        "Track source publication dates, release tags, maintainer announcements, and chart edit dates.",
+        "Mark links as reviewed, stale, superseded, or unverified.",
+        "Never let a saved video silently stand in for a current compatibility check."
+      ],
+      "checkpoint": "Every time-sensitive claim has a named source, date checked, and confidence label."
+    }
+  ],
+  "resources": [
+    {
+      "id": "ps4-safe-mode-video",
+      "kind": "video",
+      "platforms": ["PS4"],
+      "title": "PS4 Safe Mode",
+      "publisher": "PlayStation Support",
+      "published": "2017-10-18",
+      "url": "https://www.youtube.com/watch?v=EPQSfSK4jGQ",
+      "trust_level": "official_platform_support",
+      "learning_tracks": ["recovery-and-troubleshooting"],
+      "why_it_is_included": "Official visual walkthrough of entering Safe Mode and understanding the available recovery options.",
+      "caution": "Several Safe Mode options erase data. Read the current PlayStation support page before selecting an option."
+    },
+    {
+      "id": "ps5-reinstall-video",
+      "kind": "video",
+      "platforms": ["PS5"],
+      "title": "Reinstalling System Software on a PS5 console",
+      "publisher": "PlayStation Support",
+      "published": "2023-07-20",
+      "url": "https://www.youtube.com/watch?v=mG2MGq9UNJo",
+      "trust_level": "official_platform_support",
+      "learning_tracks": ["recovery-and-troubleshooting", "usb-and-storage"],
+      "why_it_is_included": "Official explanation of Safe Mode, USB media preparation, and system-software recovery.",
+      "caution": "Reinstallation deletes data on the console's internal storage. PlayStation describes it as a last resort after other troubleshooting."
+    },
+    {
+      "id": "ps5-safe-mode-video",
+      "kind": "video",
+      "platforms": ["PS5", "PS5 Pro"],
+      "title": "How to start PS5 safe mode: Instructions & explanation",
+      "publisher": "Philognosie",
+      "published": "2024-09-24",
+      "url": "https://www.youtube.com/watch?v=YYqhQLP-TtE",
+      "trust_level": "independent_secondary_tutorial",
+      "learning_tracks": ["recovery-and-troubleshooting"],
+      "why_it_is_included": "A short visual companion for locating Safe Mode and understanding common menu options.",
+      "caution": "Not an official Sony source. Use the current Sony Safe Mode page as the authoritative reference if menu wording differs."
+    },
+    {
+      "id": "ps4-backup-video",
+      "kind": "video",
+      "platforms": ["PS4"],
+      "title": "PS4 Backup and Restore using a USB Hard Drive (Transferring Save Games, Applications and More)",
+      "publisher": "fasttech",
+      "published": "2018-12-31",
+      "url": "https://www.youtube.com/watch?v=vJNoG61HqWY",
+      "trust_level": "independent_secondary_tutorial",
+      "learning_tracks": ["backup-and-data", "usb-and-storage"],
+      "why_it_is_included": "A visual walkthrough of the PS4 backup and restore workflow.",
+      "caution": "Older video. The official PlayStation backup article is the source of truth for current warnings and steps. Restore erases data currently on the console."
+    },
+    {
+      "id": "ps5-backup-video",
+      "kind": "video",
+      "platforms": ["PS5"],
+      "title": "Back up and restore your PS5 to USB step by step (Easy and fast)",
+      "publisher": "Foli Tech",
+      "published": "2025-11-21",
+      "url": "https://www.youtube.com/watch?v=iaD9WjNwg_A",
+      "trust_level": "independent_secondary_tutorial",
+      "learning_tracks": ["backup-and-data", "usb-and-storage"],
+      "why_it_is_included": "A recent visual walkthrough of PS5 USB backup and restore, useful alongside Sony's documentation.",
+      "caution": "Not an official Sony source. Sony states that restoring a PS5 erases current console data; trophies and games/apps stored on extended USB or M.2 storage are not included in the full backup."
+    },
+    {
+      "id": "ps5-security-talk",
+      "kind": "video",
+      "platforms": ["PS4", "PS5"],
+      "title": "Next-Gen Exploitation: Exploring The PS5 Security Landscape",
+      "publisher": "Hardwear.io USA 2023 / Specter",
+      "published": "2023-05-30",
+      "url": "https://youtu.be/HBFDjfmIUis",
+      "trust_level": "technical_conference_talk",
+      "learning_tracks": ["security-architecture", "entrypoint-and-chain-concepts"],
+      "why_it_is_included": "A technical conference talk comparing PS4 and PS5 security models and explaining the role of security layers.",
+      "caution": "Advanced material, not a beginner walkthrough and not an operational guide. The talk discusses exploit research; the app should present it as security architecture education."
+    },
+    {
+      "id": "ps4-model-and-support",
+      "kind": "official_article",
+      "platforms": ["PS4"],
+      "title": "PlayStation 4 Support — model and serial numbers, Safe Mode, system software",
+      "publisher": "PlayStation Support",
+      "url": "https://www.playstation.com/en-us/support/hardware/ps4/",
+      "trust_level": "official_platform_support",
+      "learning_tracks": ["console-identification", "recovery-and-troubleshooting"],
+      "why_it_is_included": "Official source for locating PS4 model/serial information and accessing official troubleshooting references.",
+      "caution": "Model number and system-software version are different fields; record both separately."
+    },
+    {
+      "id": "ps5-manuals-models",
+      "kind": "official_article",
+      "platforms": ["PS5", "PS5 Pro"],
+      "title": "PlayStation manuals and console guides",
+      "publisher": "PlayStation Support",
+      "url": "https://www.playstation.com/en-us/support/hardware/manuals/",
+      "trust_level": "official_platform_support",
+      "learning_tracks": ["console-identification"],
+      "why_it_is_included": "Official model-specific manuals and quick-start guides, including PS5 and PS5 Pro model families.",
+      "caution": "Match the guide to the exact CFI model number printed on the console."
+    },
+    {
+      "id": "firmware-version-identification",
+      "kind": "official_article",
+      "platforms": ["PS4", "PS5"],
+      "title": "How to check for updates on PS5 consoles and PS4 consoles",
+      "publisher": "PlayStation Support",
+      "url": "https://www.playstation.com/en-us/support/hardware/playstation-system-software-application-version/",
+      "trust_level": "official_platform_support",
+      "learning_tracks": ["firmware-identification"],
+      "why_it_is_included": "Official menu locations for reading the installed system-software version on both platforms.",
+      "caution": "This lesson is for identifying and recording the installed version, not for initiating an update."
+    },
+    {
+      "id": "ps4-backup-reference",
+      "kind": "official_article",
+      "platforms": ["PS4"],
+      "title": "How to back up and restore PS4 console data",
+      "publisher": "PlayStation Support",
+      "url": "https://www.playstation.com/en-us/support/hardware/ps4-back-up-and-restore-with-external-storage/",
+      "trust_level": "official_platform_support",
+      "learning_tracks": ["backup-and-data", "usb-and-storage"],
+      "why_it_is_included": "Authoritative source for PS4 full backup requirements, included data, and restore warnings.",
+      "caution": "Restoring erases data currently saved on the PS4 and cannot be undone."
+    },
+    {
+      "id": "ps5-backup-reference",
+      "kind": "official_article",
+      "platforms": ["PS5"],
+      "title": "How to back up and restore PS5 console data",
+      "publisher": "PlayStation Support",
+      "url": "https://www.playstation.com/en-us/support/hardware/back-up-ps5-data-USB/",
+      "trust_level": "official_platform_support",
+      "learning_tracks": ["backup-and-data", "usb-and-storage"],
+      "why_it_is_included": "Authoritative source for PS5 backup content, storage limitations, and restore warnings.",
+      "caution": "Restoring erases current console data. Trophies and games/apps on extended USB or M.2 storage are excluded from the full backup."
+    },
+    {
+      "id": "safe-mode-reference",
+      "kind": "official_article",
+      "platforms": ["PS4", "PS5"],
+      "title": "How to use Safe Mode on PS5 consoles and PS4 consoles",
+      "publisher": "PlayStation Support",
+      "url": "https://www.playstation.com/en-us/support/hardware/safe-mode-playstation/",
+      "trust_level": "official_platform_support",
+      "learning_tracks": ["recovery-and-troubleshooting"],
+      "why_it_is_included": "Current official Safe Mode entry instructions and descriptions of non-destructive versus destructive options on both systems.",
+      "caution": "Initialize/reset/reinstall options delete data. Read the option description carefully before selecting it."
+    },
+    {
+      "id": "consolemods-faq",
+      "kind": "community_reference",
+      "platforms": ["PS4"],
+      "title": "ConsoleMods PS4 FAQ",
+      "publisher": "ConsoleMods Wiki contributors",
+      "url": "https://consolemods.org/wiki/PS4:FAQ",
+      "trust_level": "community_maintained_reference",
+      "learning_tracks": ["orientation", "source-evaluation", "homebrew-and-preservation", "persistence-and-limitations"],
+      "why_it_is_included": "A useful community overview of terminology, limitations, homebrew concepts, and common misinformation in the PS4 scene.",
+      "caution": "Community-maintained and time-sensitive. Do not treat it as official Sony guidance or as a PS5 compatibility source. Verify date-stamped claims against primary project sources."
+    }
+  ],
+  "video_review_rules": [
+    "Prefer official PlayStation Support videos for system menus, backup, Safe Mode, and recovery.",
+    "Use independent videos only as visual supplements; pair them with the current official support article.",
+    "Do not embed a generic jailbreak tutorial as a universal procedure. Methods are model- and firmware-specific and can become stale quickly.",
+    "Before marking a scene video as recommended, review its exact firmware scope, publication date, sources, download links, sponsorships, and any instructions that could erase data or violate licensing.",
+    "Display the review date and source confidence beside every video."
+  ]
+}
